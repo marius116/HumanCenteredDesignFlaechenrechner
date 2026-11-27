@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Ruler,
 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
@@ -216,16 +217,8 @@ function Flaechenrechner() {
     <div className="min-h-screen pb-32 lg:pb-6">
       {/* Schwebende Glas-Kopfleiste */}
       <header className={cn(RAHMEN, "pt-4")}>
-        <div className="glass flex h-14 items-center gap-3 rounded-full pl-2.5 pr-5">
-          <span
-            aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-primary shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]"
-          >
-            <svg viewBox="0 0 24 24" className="size-5">
-              <polygon points="3,19 21,19 17,6 7,6" fill="var(--signal)" />
-            </svg>
-          </span>
-          <p className="text-base font-semibold tracking-tight">Flächenrechner</p>
+        <div className="glass flex h-14 items-center rounded-full px-5">
+          <Logo />
         </div>
       </header>
 
