@@ -1,0 +1,93 @@
+import { useId } from "react";
+import { formatLaenge, laengenVorschlag, parseZahl, type ZahlArt } from "@/lib/flaechen";
+
+type Props = {
+  label: string;
+  value: string;
+  placeholder: string;
+  onChange: (v: string) => void;
+  /** Länge in m (mit Plausibilitätsprüfung) oder Paketinhalt in m². */
+  art?: ZahlArt;
+  id?: string;
+  /** id eines Hinweistextes außerhalb des Feldes, der vorgelesen werden soll. */
+  hinweisId?: string;
+  /** Kurzer Hilfetext unter dem Feld – wird durch eine Fehlermeldung ersetzt. */
+  hinweis?: string;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  inputRef?: ((el: HTMLInputElement | null) => void) | undefined;
+};
+
+/**
+ * Zahleneingabe mit sichtbarer Bezeichnung + Einheit, ursachenspezifischer Fehlermeldung direkt am Feld
+ * und – bei Längen über 30 m – einem Korrekturvorschlag („Meinst du 5,20 m?“) mit einem Klick.
+ */
+export function ZahlFeld({
+  label,
+  value,
+  placeholder,
+  onChange,
+  art = "laenge",
+  id: festeId,
+  hinweisId,
+  hinweis,
+  onFocus,
+  onBlur,
+  inputRef,
+}: Props) {
+  const autoId = useId();
+  const id = festeId ?? autoId;
+  const { wert, fehler } = parseZahl(value, art);
+  const vorschlag = art === "laenge" ? laengenVorschlag(wert) : null;
+  const meldungId = `${id}-meldung`;
+  const beschreibung = [hinweisId, fehler || vorschlag !== null || hinweis ? meldungId : null]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-bold text-foreground">
+        {label}
+      </label>
+      <input
+        id={id}
+        ref={inputRef}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        enterKeyHint="next"
+        className="field-input"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        aria-invalid={fehler ? true : undefined}
+        data-warnung={vorschlag !== null ? true : undefined}
+        aria-describedby={beschreibung || undefined}
+      />
+      <div id={meldungId} className="min-h-5 text-sm font-semibold">
+        {fehler && (
+          <p role="alert" className="text-destructive">
+            {fehler}
+          </p>
+        )}
+        {!fehler && vorschlag !== null && (
+          <div role="status" className="flex flex-col gap-1.5 text-warn">
+            <p>Meinst du {formatLaenge(vorschlag)} m?</p>
+            <button
+              type="button"
+              onClick={() => onChange(formatLaenge(vorschlag))}
+              className="h-10 rounded-lg border-2 border-warn/40 bg-card px-2 text-sm font-bold text-foreground transition-colors hover:bg-warn-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+            >
+              Ja, {formatLaenge(vorschlag)} m
+            </button>
+          </div>
+        )}
+        {!fehler && vorschlag === null && hinweis && (
+          <p className="font-normal text-muted-foreground">{hinweis}</p>
+        )}
+      </div>
+    </div>
+  );
+}

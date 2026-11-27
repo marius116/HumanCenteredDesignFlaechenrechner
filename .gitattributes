@@ -1,0 +1,5 @@
+# Einheitliche Zeilenenden (LF) auf Windows und macOS – verhindert Scheinänderungen und Prettier-Fehler.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary

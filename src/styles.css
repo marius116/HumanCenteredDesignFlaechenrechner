@@ -1,0 +1,204 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Web fonts are loaded via <link> in __root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system: "Werkstatt-Aufmaß" — warmes Papier, Kohle-Tinte, Bauplan-Sand
+ * und ein Signal-Terrakotta als Akzent (wie die Markierungen in den Raumskizzen).
+ */
+
+@theme inline {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-sand: var(--sand);
+  --color-sand-strong: var(--sand-strong);
+  --color-plan: var(--plan);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-success: var(--success);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.972 0.012 82);
+  --foreground: oklch(0.22 0.012 60);
+  --card: oklch(0.995 0.004 85);
+  --card-foreground: oklch(0.22 0.012 60);
+  --popover: oklch(0.995 0.004 85);
+  --popover-foreground: oklch(0.22 0.012 60);
+  --primary: oklch(0.24 0.012 60);
+  --primary-foreground: oklch(0.98 0.008 85);
+  --secondary: oklch(0.93 0.025 80);
+  --secondary-foreground: oklch(0.24 0.012 60);
+  --muted: oklch(0.94 0.014 80);
+  --muted-foreground: oklch(0.48 0.018 65);
+  --accent: oklch(0.93 0.035 70);
+  --accent-foreground: oklch(0.3 0.05 40);
+  --signal: oklch(0.57 0.175 35);
+  --signal-foreground: oklch(0.985 0.01 60);
+  --sand: oklch(0.945 0.03 80);
+  --sand-strong: oklch(0.88 0.05 78);
+  --plan: oklch(0.55 0.06 75);
+  --warn: oklch(0.5 0.12 65);
+  --warn-soft: oklch(0.95 0.06 85);
+  --success: oklch(0.5 0.12 150);
+  --destructive: oklch(0.52 0.2 27);
+  --destructive-foreground: oklch(0.985 0.01 60);
+  --border: oklch(0.86 0.02 75);
+  --input: oklch(0.8 0.025 72);
+  --ring: oklch(0.57 0.175 35);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+
+  --shadow-card: 0 1px 0 oklch(0.86 0.02 75), 0 12px 32px -18px oklch(0.3 0.04 60 / 0.35);
+  --shadow-lift: 0 18px 40px -20px oklch(0.3 0.06 45 / 0.5);
+  --pattern-grid:
+    linear-gradient(oklch(0.88 0.03 78 / 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.88 0.03 78 / 0.55) 1px, transparent 1px);
+  --pattern-hatch: repeating-linear-gradient(
+    -45deg,
+    oklch(0.57 0.175 35 / 0.14) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  /* Großes, fingerfreundliches Eingabefeld (min. 56 px hoch, 18 px Schrift → kein Zoom auf iOS). */
+  .field-input {
+    @apply h-14 w-full rounded-lg border-2 border-input bg-card px-4 text-lg tabular-nums text-foreground transition-colors outline-none placeholder:text-muted-foreground/70;
+  }
+  .field-input:focus-visible {
+    @apply border-signal ring-4 ring-signal/15;
+  }
+  .field-input[aria-invalid="true"] {
+    @apply border-destructive bg-destructive/5;
+  }
+  .field-input[aria-invalid="true"]:focus-visible {
+    @apply ring-destructive/15;
+  }
+  /* Unplausibler Wert (z. B. 520 statt 5,20 m) – kein Fehler, aber ein deutlicher Hinweis. */
+  .field-input[data-warnung="true"] {
+    @apply border-warn bg-warn-soft;
+  }
+  .field-input[data-warnung="true"]:focus-visible {
+    @apply ring-warn/20;
+  }
+
+  .panel {
+    @apply rounded-2xl border bg-card;
+    box-shadow: var(--shadow-card);
+  }
+
+  .panel-subtract {
+    background-image: var(--pattern-hatch);
+    @apply border-signal/40 border-dashed;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground;
+  }
+
+  .result-number {
+    font-family: var(--font-display);
+    @apply font-extrabold tabular-nums leading-none tracking-tight;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
