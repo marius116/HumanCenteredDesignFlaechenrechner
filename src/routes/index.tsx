@@ -215,6 +215,7 @@ function Flaechenrechner() {
             </svg>
           </span>
           <p className="text-base font-semibold tracking-tight">Flächenrechner</p>
+          <span className="ml-auto text-xs text-foreground/60">Test-Notiz</span>
         </div>
       </header>
 
