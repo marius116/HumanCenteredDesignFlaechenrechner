@@ -92,7 +92,7 @@ export function ErgebnisPanel({
       */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]">
         {/* Ergebnis-Kopf: Gesamtfläche und Pakete nebeneinander auf hellem Pfirsich-Orange. */}
-        <div className="@container m-2 grid grid-cols-2 rounded-[1.25rem] border border-white/70 bg-[linear-gradient(140deg,oklch(0.975_0.025_70),oklch(0.915_0.07_55))] px-4 pb-9 pt-8 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.6_0.15_45/0.45)]">
+        <div className="@container m-2 grid grid-cols-2 rounded-[1.25rem] border border-white/70 bg-[linear-gradient(140deg,oklch(0.96_0.04_62),oklch(0.89_0.09_50))] px-4 pb-9 pt-8 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.6_0.15_45/0.45)]">
           <div className="min-w-0 pr-4">
             <h2 id="ergebnis-titel" className="text-sm font-medium text-[oklch(0.4_0.07_40)]">
               Gesamtfläche
