@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 130">
+  <!-- Logo-Zeichen (wie src/components/Logo.tsx); im dunklen Browser-Design wird das Rechteck hell. -->
+  <style>
+    .rechteck { fill: #2A1A12; }
+    @media (prefers-color-scheme: dark) { .rechteck { fill: #FAF8F5; } }
+  </style>
+  <g transform="translate(0 10)">
+    <rect class="rechteck" width="77" height="110" rx="6" />
+    <path d="M90 2V108H128Z" fill="#C2410C" stroke="#C2410C" stroke-width="4" stroke-linejoin="round" />
+  </g>
+</svg>
