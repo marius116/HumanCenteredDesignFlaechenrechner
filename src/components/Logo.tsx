@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 export const LOGO_FARBEN = {
   dunkel: "#2A1A12",
   orange: "#C2410C",
-  untertitel: "#6B5E57",
 } as const;
 
 /**
@@ -27,23 +26,18 @@ export function LogoZeichen({ className }: { className?: string }) {
   );
 }
 
-/** Wort-Bild-Marke: Zeichen, Name und Untertitel nebeneinander (Kopfleiste). */
+/** Wort-Bild-Marke: Zeichen und Name nebeneinander (Kopfleiste). */
 export function Logo({ className }: { className?: string }) {
   return (
-    // Proportionen wie in der Vorlage: Zeichen ≈ 2/3 der Höhe des Textblocks, Abstand ≈ 0,85 em.
-    <div className={cn("flex items-center gap-3.5", className)}>
-      <LogoZeichen className="h-6 w-auto" />
-      <div className="leading-none">
-        <p
-          className="font-display text-[1.0625rem] font-bold tracking-tight"
-          style={{ color: LOGO_FARBEN.dunkel }}
-        >
-          Flächenrechner
-        </p>
-        <p className="mt-1 text-xs font-medium" style={{ color: LOGO_FARBEN.untertitel }}>
-          Bodenbelag · Materialbedarf
-        </p>
-      </div>
+    // Proportionen wie in der Vorlage: Zeichen ≈ 1,5 × Versalhöhe des Namens, Abstand ≈ 1,25 × Versalhöhe.
+    <div className={cn("flex items-center gap-4", className)}>
+      <LogoZeichen className="h-5 w-auto" />
+      <p
+        className="font-display text-[1.125rem] font-bold leading-none tracking-tight"
+        style={{ color: LOGO_FARBEN.dunkel }}
+      >
+        Flächenrechner
+      </p>
     </div>
   );
 }
