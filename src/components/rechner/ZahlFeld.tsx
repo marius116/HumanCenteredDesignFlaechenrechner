@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cn } from "@/lib/utils";
 import { formatLaenge, laengenVorschlag, parseZahl, type ZahlArt } from "@/lib/flaechen";
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
   hinweisId?: string;
   /** Kurzer Hilfetext unter dem Feld – wird durch eine Fehlermeldung ersetzt. */
   hinweis?: string;
+  /** Zusätzliche Klassen für das Eingabefeld, z. B. eine geringere Höhe im Ergebnis-Panel. */
+  inputClassName?: string;
   onFocus?: () => void;
   onBlur?: () => void;
   inputRef?: ((el: HTMLInputElement | null) => void) | undefined;
@@ -31,6 +34,7 @@ export function ZahlFeld({
   id: festeId,
   hinweisId,
   hinweis,
+  inputClassName,
   onFocus,
   onBlur,
   inputRef,
@@ -46,7 +50,7 @@ export function ZahlFeld({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-foreground">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
       </label>
       <input
@@ -56,7 +60,7 @@ export function ZahlFeld({
         inputMode="decimal"
         autoComplete="off"
         enterKeyHint="next"
-        className="field-input"
+        className={cn("field-input", inputClassName)}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -66,7 +70,7 @@ export function ZahlFeld({
         data-warnung={vorschlag !== null ? true : undefined}
         aria-describedby={beschreibung || undefined}
       />
-      <div id={meldungId} className="min-h-5 text-sm font-semibold">
+      <div id={meldungId} className="min-h-5 text-sm font-medium">
         {fehler && (
           <p role="alert" className="text-destructive">
             {fehler}
@@ -78,7 +82,7 @@ export function ZahlFeld({
             <button
               type="button"
               onClick={() => onChange(formatLaenge(vorschlag))}
-              className="h-10 rounded-lg border-2 border-warn/40 bg-card px-2 text-sm font-bold text-foreground transition-colors hover:bg-warn-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              className="h-10 rounded-full border border-warn/40 bg-white/80 px-2 text-sm font-semibold text-foreground shadow-[inset_0_1px_0_oklch(1_0_0)] transition-colors hover:bg-warn-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               Ja, {formatLaenge(vorschlag)} m
             </button>

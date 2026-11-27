@@ -33,7 +33,7 @@ const f = (a: string, b: string, h: string, abziehen = false): Teilflaeche => ({
 /** Rechteckiger Raum aus der Fallstudie (Länge × Breite) als Trapez mit a = b = Länge, h = Breite. */
 const r = (laenge: string, breite: string): Teilflaeche => f(laenge, laenge, breite);
 
-describe("Einzelfläche ½ × (a + b) × h", () => {
+describe("Einzelfläche ½ × (a + c) × h", () => {
   it("Wohnzimmer Teil 1: 5,20 / 4,40 / 3,80 = 18,24 m²", () => {
     expect(flaecheCents(f("5,20", "4,40", "3,80"))).toBe(1824);
   });
@@ -43,8 +43,8 @@ describe("Einzelfläche ½ × (a + b) × h", () => {
   it("a = b ergibt Länge × Breite: 5,0 / 5,0 / 3,5 = 17,50 m²", () => {
     expect(flaecheCents(r("5,0", "3,5"))).toBe(1750);
   });
-  it("Seite b ist immer Pflicht", () => {
-    expect(offenText(f("5", "", "3"))).toBe("Seite b eintragen");
+  it("Seite c ist immer Pflicht", () => {
+    expect(offenText(f("5", "", "3"))).toBe("Seite c eintragen");
   });
 });
 
@@ -101,8 +101,8 @@ describe("Plausibilität (Zentimeter statt Meter)", () => {
 
 describe("Rückmeldung bei unvollständiger Karte", () => {
   it("nennt die fehlenden Maße konkret", () => {
-    expect(offenText(f("5,20", "", ""))).toBe("Seite b und Höhe h eintragen");
-    expect(offenText(f("", "", ""))).toBe("Seite a, Seite b und Höhe h eintragen");
+    expect(offenText(f("5,20", "", ""))).toBe("Seite c und Höhe h eintragen");
+    expect(offenText(f("", "", ""))).toBe("Seite a, Seite c und Höhe h eintragen");
   });
   it("unterscheidet falsche und fehlende Maße", () => {
     expect(offenText(f("abc", "4", ""))).toBe("Seite a korrigieren und Höhe h eintragen");

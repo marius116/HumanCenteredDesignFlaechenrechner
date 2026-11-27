@@ -17,6 +17,8 @@ type Props<T extends string | number> = {
   wert: T;
   onChange: (wert: T) => void;
   className?: string;
+  /** „klein“: kompakte Variante, nur so breit wie ihr Inhalt (z. B. in den Teilflächen-Karten). */
+  groesse?: "normal" | "klein";
 };
 
 /** Segmentierte Auswahl aus nativen Radio-Buttons: per Tippen, Klick oder Pfeiltasten bedienbar. */
@@ -28,13 +30,23 @@ export function SegmentAuswahl<T extends string | number>({
   wert,
   onChange,
   className,
+  groesse = "normal",
 }: Props<T>) {
+  const klein = groesse === "klein";
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend className={cn("mb-1.5 text-sm font-bold", legendeVersteckt && "sr-only")}>
+      <legend className={cn("mb-1.5 text-sm font-semibold", legendeVersteckt && "sr-only")}>
         {legende}
       </legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1">
+      {/* Vertiefte Spur mit gläsernem Schieber – wie ein Segment-Control bei Apple. */}
+      <div
+        className={cn(
+          "grid grid-flow-col bg-black/[0.045] shadow-[inset_0_1px_2px_oklch(0.25_0.02_265/0.08)]",
+          klein
+            ? "inline-grid auto-cols-auto gap-0.5 rounded-full p-0.5"
+            : "auto-cols-fr gap-1 rounded-2xl p-1",
+        )}
+      >
         {optionen.map((o) => {
           const gewaehlt = o.wert === wert;
           return (
@@ -49,8 +61,12 @@ export function SegmentAuswahl<T extends string | number>({
               />
               <span
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-center text-sm font-bold leading-tight text-muted-foreground transition-colors hover:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-signal",
-                  gewaehlt && "bg-card text-foreground shadow-sm",
+                  "flex cursor-pointer items-center justify-center text-center font-semibold leading-tight text-muted-foreground transition-all hover:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-signal",
+                  klein
+                    ? "min-h-8 gap-1 whitespace-nowrap rounded-full px-3 text-xs"
+                    : "min-h-11 gap-1.5 rounded-xl px-2 py-1.5 text-sm",
+                  gewaehlt &&
+                    "bg-white/90 text-foreground shadow-[inset_0_1px_0_oklch(1_0_0),0_1px_2px_oklch(0.25_0.02_265/0.1),0_4px_12px_-4px_oklch(0.25_0.02_265/0.18)]",
                   gewaehlt && o.aktivKlasse,
                 )}
               >

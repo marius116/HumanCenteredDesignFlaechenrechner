@@ -1,24 +1,22 @@
 // Maßstabsgetreue Geometrie für die Trapez-Skizze.
-// Das Trapez wird symmetrisch gezeichnet (die Lage von b zu a ist aus a, b und h nicht bestimmbar).
+// Das Trapez wird symmetrisch gezeichnet (die Lage der oberen zur unteren Seite ist aus a, c und h
+// nicht bestimmbar). Intern heißt die obere parallele Seite `b`, in der Oberfläche „c“.
 
 export type Masse = { a: number | null; b: number | null; h: number | null };
+
+export type Strecke = { x1: number; x2: number; y: number };
 
 export type Geometrie = {
   /** Eckpunkte: unten links, unten rechts, oben rechts, oben links */
   punkte: [number, number][];
-  unten: { x1: number; x2: number; y: number };
-  oben: { x1: number; x2: number; y: number };
+  /** Seite a (unten) */
+  unten: Strecke;
+  /** Seite c (oben, parallel zu a) */
+  oben: Strecke;
+  /** Höhe h: senkrechte Strecke innerhalb des Trapezes von Seite c bis Seite a */
   hoehe: { x: number; y1: number; y2: number };
-  /**
-   * Maßhilfslinien von den rechten Ecken waagerecht bis zur Höhenlinie (oben = Linie von b, unten = Linie von a).
-   * Sie zeigen, dass h zwischen den parallelen Seiten gemessen wird und nicht entlang der schrägen Wand.
-   */
-  hilfslinien: {
-    oben: { x1: number; x2: number; y: number };
-    unten: { x1: number; x2: number; y: number };
-  };
-  /** Zeichen für den rechten Winkel am Fußpunkt der Höhe (drei Punkte eines kleinen Quadrats). */
-  rechterWinkel: [[number, number], [number, number], [number, number]];
+  /** Rechter Winkel am Fußpunkt der Höhe: Viertelkreis (Mittelpunkt, Radius) mit Punkt darin */
+  rechterWinkel: { cx: number; cy: number; r: number; punkt: [number, number] };
   /** true, wenn alle drei Maße gültig sind und die Form maßstabsgetreu ist */
   exakt: boolean;
   /** Tatsächlich verwendete Maße (inkl. Ersatzwerte) */
@@ -34,10 +32,10 @@ type Rahmen = {
   unten: number;
 };
 
-/** Kantenlänge des Rechter-Winkel-Zeichens in Pixeln. */
-const WINKEL_GROESSE = 9;
-/** Abstand der Höhen-Maßlinie von der breitesten Seite – Platz für das Winkelzeichen. */
-const HOEHE_ABSTAND = 12;
+/** Radius des Winkelbogens in Pixeln (wird bei flachen oder schmalen Formen verkleinert). */
+const WINKEL_RADIUS = 12;
+/** Lage der Höhe auf der kürzeren parallelen Seite, von links gemessen (0 … 1). */
+const HOEHE_LAGE = 0.3;
 
 /** Fehlende Maße werden durch plausible Ersatzwerte ersetzt, damit die Form trotzdem mitwächst. */
 export function vervollstaendige({ a, b, h }: Masse) {
@@ -65,9 +63,15 @@ export function berechneGeometrie(eingabe: Masse, r: Rahmen): Geometrie {
 
   const unten = { x1: mitteX - halbA, x2: mitteX + halbA, y: yUnten };
   const oben = { x1: mitteX - halbB, x2: mitteX + halbB, y: yOben };
-  const hoeheX = mitteX + (breitesteSeite * massstab) / 2 + HOEHE_ABSTAND;
-  // Winkelzeichen nie größer als die halbe gezeichnete Höhe, damit es bei flachen Formen nicht übersteht.
-  const winkel = Math.min(WINKEL_GROESSE, (yUnten - yOben) / 2);
+
+  // Die Höhe liegt innen, auf der kürzeren Seite – so trifft sie beide parallelen Seiten senkrecht.
+  const kurz = halbA <= halbB ? unten : oben;
+  const hoeheX = kurz.x1 + (kurz.x2 - kurz.x1) * HOEHE_LAGE;
+  const radius = Math.max(
+    0,
+    Math.min(WINKEL_RADIUS, (yUnten - yOben) / 2.5, (unten.x2 - hoeheX) * 0.8),
+  );
+
   return {
     punkte: [
       [unten.x1, unten.y],
@@ -78,15 +82,12 @@ export function berechneGeometrie(eingabe: Masse, r: Rahmen): Geometrie {
     unten,
     oben,
     hoehe: { x: hoeheX, y1: yOben, y2: yUnten },
-    hilfslinien: {
-      oben: { x1: oben.x2, x2: hoeheX, y: yOben },
-      unten: { x1: unten.x2, x2: hoeheX, y: yUnten },
+    rechterWinkel: {
+      cx: hoeheX,
+      cy: yUnten,
+      r: radius,
+      punkt: [hoeheX + radius * 0.42, yUnten - radius * 0.42],
     },
-    rechterWinkel: [
-      [hoeheX - winkel, yUnten],
-      [hoeheX - winkel, yUnten - winkel],
-      [hoeheX, yUnten - winkel],
-    ],
     exakt,
     masse: { a, b, h },
   };

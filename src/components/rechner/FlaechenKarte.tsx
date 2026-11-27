@@ -62,18 +62,20 @@ export function FlaechenKarte({
   const weg = rechenweg(flaeche);
   const anzeigeName = flaeche.name || `${flaeche.abziehen ? "Aussparung" : "Fläche"} ${nummer}`;
   const nameId = `name-${flaeche.id}`;
-  const hHinweisId = `h-hinweis-${flaeche.id}`;
 
   return (
     <article
-      className={cn("panel animate-pop-in p-4 sm:p-5", flaeche.abziehen && "panel-subtract")}
+      className={cn(
+        "panel animate-pop-in rounded-[1.75rem] p-4 sm:p-6",
+        flaeche.abziehen && "panel-subtract",
+      )}
       aria-label={anzeigeName}
     >
       <header className="flex items-start gap-3">
         <span
           aria-hidden
           className={cn(
-            "mt-1 grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold",
+            "mt-1.5 grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold shadow-[inset_0_1px_0_oklch(1_0_0/0.25)]",
             flaeche.abziehen
               ? "bg-signal text-signal-foreground"
               : "bg-primary text-primary-foreground",
@@ -93,7 +95,7 @@ export function FlaechenKarte({
             value={flaeche.name}
             onChange={(e) => onChange({ name: e.target.value.slice(0, MAX_NAME_LAENGE) })}
             placeholder={`${flaeche.abziehen ? "Aussparung" : "Fläche"} ${nummer}`}
-            className="h-11 w-full border-b-2 border-dashed border-input bg-transparent pl-1 pr-9 font-display text-xl font-bold outline-none transition-colors hover:border-muted-foreground focus-visible:border-solid focus-visible:border-signal"
+            className="h-11 w-full border-b border-dashed border-black/20 bg-transparent pl-1 pr-9 font-display text-xl font-semibold tracking-tight outline-none transition-colors hover:border-black/40 focus-visible:border-solid focus-visible:border-signal"
           />
           <Pencil
             aria-hidden
@@ -114,7 +116,7 @@ export function FlaechenKarte({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="min-w-52 rounded-xl p-1.5"
+            className="glass min-w-52 rounded-2xl bg-white/70 p-1.5 shadow-[0_16px_40px_-16px_oklch(0.25_0.03_265/0.35)]"
             onCloseAutoFocus={(e) => {
               // Hat eine Aktion den Fokus weitergegeben, nicht zurück auf den Menü-Button springen.
               if (fokusWeitergegeben.current) {
@@ -124,7 +126,7 @@ export function FlaechenKarte({
             }}
           >
             <DropdownMenuItem
-              className="h-11 gap-2.5 rounded-lg px-3 text-base [&>svg]:size-5"
+              className="h-11 gap-2.5 rounded-xl px-3 text-base focus:bg-black/5 focus:text-foreground [&>svg]:size-5"
               disabled={!duplizierenMoeglich}
               onSelect={() => {
                 fokusWeitergegeben.current = true;
@@ -134,7 +136,7 @@ export function FlaechenKarte({
               <CopyPlus /> Duplizieren
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="h-11 gap-2.5 rounded-lg px-3 text-base text-destructive focus:bg-destructive/10 focus:text-destructive [&>svg]:size-5"
+              className="h-11 gap-2.5 rounded-xl px-3 text-base text-destructive focus:bg-destructive/10 focus:text-destructive [&>svg]:size-5"
               onSelect={() => {
                 fokusWeitergegeben.current = true;
                 onRemove();
@@ -147,8 +149,8 @@ export function FlaechenKarte({
       </header>
 
       {/* Skizze dieser Teilfläche mit ihren Maßen: auf dem Handy über den Feldern, sonst links daneben. */}
-      <div className="mt-4 grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center md:grid-cols-[240px_minmax(0,1fr)]">
-        <div className="mx-auto w-full max-w-[260px] rounded-xl bg-sand/60 p-2 sm:max-w-none">
+      <div className="mt-5 grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center md:grid-cols-[240px_minmax(0,1fr)] md:gap-6">
+        <div className="glass-inset mx-auto w-full max-w-[260px] p-2 sm:max-w-none">
           <TrapezSkizze variante="karte" abziehen={flaeche.abziehen} aktiv={aktiv} masse={masse} />
         </div>
         <div className="min-w-0">
@@ -163,7 +165,7 @@ export function FlaechenKarte({
               inputRef={ersteFeldRef}
             />
             <ZahlFeld
-              label="Seite b in m"
+              label="Seite c in m"
               placeholder="z. B. 4,40"
               value={flaeche.b}
               onChange={(b) => onChange({ b })}
@@ -177,31 +179,18 @@ export function FlaechenKarte({
               onChange={(h) => onChange({ h })}
               onFocus={() => setAktiv("h")}
               onBlur={() => setAktiv(null)}
-              hinweisId={hHinweisId}
             />
           </div>
-          <p
-            id={hHinweisId}
-            className={cn(
-              "mt-1 flex items-start gap-1.5 text-sm leading-snug text-muted-foreground transition-colors",
-              aktiv === "h" && "text-foreground",
-            )}
-          >
-            <span aria-hidden className="font-bold text-signal">
-              ⟂
-            </span>
-            <span>
-              <b>Höhe h</b> = senkrechter Abstand zwischen a und b
-            </span>
-          </p>
         </div>
       </div>
 
-      <footer className="mt-4 grid gap-3 border-t border-dashed pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <footer className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-black/[0.06] pt-4">
         <SegmentAuswahl
           name={`art-${flaeche.id}`}
           legende={`Wie zählt ${anzeigeName}?`}
           legendeVersteckt
+          groesse="klein"
+          className="pb-0.5"
           wert={flaeche.abziehen ? "abzug" : "boden"}
           onChange={(w) => onArtWechsel(w === "abzug")}
           optionen={[
@@ -209,7 +198,7 @@ export function FlaechenKarte({
               wert: "boden",
               label: (
                 <>
-                  <Plus className="size-4 shrink-0" aria-hidden /> zählt zur Bodenfläche
+                  <Plus className="size-3.5 shrink-0" aria-hidden /> zählt zur Bodenfläche
                 </>
               ),
             },
@@ -217,21 +206,21 @@ export function FlaechenKarte({
               wert: "abzug",
               label: (
                 <>
-                  <Minus className="size-4 shrink-0" aria-hidden /> wird abgezogen
+                  <Minus className="size-3.5 shrink-0" aria-hidden /> wird abgezogen
                 </>
               ),
               aktivKlasse: "text-signal",
             },
           ]}
         />
-        <output className="block text-right" aria-live="polite">
+        <output className="ml-auto block text-right" aria-live="polite">
           <span className="eyebrow block">{flaeche.abziehen ? "Aussparung" : "Fläche"}</span>
           {cents === null ? (
             <span className="mt-1 block text-sm font-semibold text-muted-foreground">
               Noch {offen}
             </span>
           ) : (
-            <span className={cn("result-number text-2xl", flaeche.abziehen && "text-signal")}>
+            <span className={cn("result-number text-3xl", flaeche.abziehen && "text-signal")}>
               {flaeche.abziehen ? "− " : ""}
               {formatCents(cents)} m²
             </span>
@@ -240,11 +229,11 @@ export function FlaechenKarte({
       </footer>
 
       <details className="group mt-2">
-        <summary className="flex h-10 w-fit cursor-pointer list-none items-center gap-1 rounded-md pr-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [&::-webkit-details-marker]:hidden">
+        <summary className="flex h-10 w-fit cursor-pointer list-none items-center gap-1 rounded-full pr-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
           Rechenweg
         </summary>
-        <p className="rounded-lg bg-sand/70 px-3 py-2 text-sm font-semibold tabular-nums">
+        <p className="glass-inset rounded-xl px-3.5 py-2.5 text-sm font-medium tabular-nums">
           {weg ? (
             <>
               {weg}
@@ -254,7 +243,7 @@ export function FlaechenKarte({
             </>
           ) : (
             <>
-              Fläche = ½ × (a + b) × h
+              Fläche = ½ × (a + c) × h
               <span className="block font-normal text-muted-foreground">
                 Sobald alle Maße eingetragen sind, steht hier deine Rechnung.
               </span>

@@ -9,25 +9,27 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.18),0_8px_20px_-10px_oklch(0.2_0.01_265/0.6)] hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-black/10 bg-white/60 shadow-[inset_0_1px_0_oklch(1_0_0/0.9),0_1px_2px_oklch(0.25_0.02_265/0.06)] backdrop-blur-md hover:bg-white/85",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        ghost: "hover:bg-black/5",
         link: "text-primary underline-offset-4 hover:underline",
         signal:
-          "bg-signal text-signal-foreground font-bold shadow-[var(--shadow-lift)] hover:bg-signal/90 active:translate-y-px",
-        sand: "border-2 border-dashed border-sand-strong bg-sand text-foreground font-bold hover:border-signal hover:bg-accent",
-        quiet: "text-muted-foreground hover:bg-muted hover:text-foreground",
+          "bg-signal text-signal-foreground font-semibold shadow-[inset_0_1px_0_oklch(1_0_0/0.3),0_10px_24px_-12px_var(--signal)] hover:bg-signal/90 active:translate-y-px",
+        /** Glasfläche, z. B. „Fläche hinzufügen“. */
+        sand: "glass font-semibold text-foreground hover:bg-white/80",
+        quiet: "text-muted-foreground hover:bg-black/5 hover:text-foreground",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
-        xl: "h-14 rounded-xl px-6 text-base [&_svg]:size-5",
-        touch: "h-12 rounded-lg px-4 text-base [&_svg]:size-5",
+        default: "h-9 rounded-full px-4 py-2",
+        sm: "h-8 rounded-full px-3 text-xs",
+        lg: "h-10 rounded-full px-8",
+        icon: "h-9 w-9 rounded-full",
+        xl: "h-14 rounded-2xl px-6 text-base [&_svg]:size-5",
+        touch: "h-12 rounded-full px-4 text-base [&_svg]:size-5",
       },
     },
     defaultVariants: {

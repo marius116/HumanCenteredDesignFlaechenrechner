@@ -11,13 +11,19 @@ export const MAX_PLAUSIBEL_M = 30;
 export const VERSCHNITT_STUFEN = [0, 5, 10] as const;
 export type Verschnitt = (typeof VERSCHNITT_STUFEN)[number];
 
+/**
+ * Maße eines Trapezes: a = untere, b = obere parallele Seite, h = Höhe.
+ * In der Oberfläche heißt die obere Seite „c“ (übliche Schreibweise ½ × (a + c) × h);
+ * intern bleibt der Schlüssel `b`, damit gespeicherte Eingaben weiter geladen werden.
+ */
 export type Feld = "a" | "b" | "h";
-export const FELD_NAME: Record<Feld, string> = { a: "Seite a", b: "Seite b", h: "Höhe h" };
+export const FELD_NAME: Record<Feld, string> = { a: "Seite a", b: "Seite c", h: "Höhe h" };
 
 export type Teilflaeche = {
   id: string;
   name: string;
   a: string;
+  /** Obere parallele Seite – angezeigt als „Seite c“. */
   b: string;
   h: string;
   abziehen: boolean;
@@ -25,7 +31,7 @@ export type Teilflaeche = {
 
 type Masse = Pick<Teilflaeche, "a" | "b" | "h">;
 
-/** Jede Teilfläche ist ein Trapez – a, b und h sind immer Pflicht. */
+/** Jede Teilfläche ist ein Trapez – a, c (intern b) und h sind immer Pflicht. */
 export const PFLICHT_FELDER: readonly Feld[] = ["a", "b", "h"];
 
 export type FeldErgebnis = { wert: number | null; fehler: string | null };
@@ -98,7 +104,7 @@ export function masseVon(f: Masse) {
   return { a: parseLaenge(f.a).wert, b: parseLaenge(f.b).wert, h: parseLaenge(f.h).wert };
 }
 
-/** Trapezfläche ½ × (a + b) × h in Hundertstel-m², kaufmännisch gerundet. */
+/** Trapezfläche ½ × (a + c) × h in Hundertstel-m², kaufmännisch gerundet (c = Parameter b). */
 export function trapezCents(a: number, b: number, h: number): number {
   const flaeche = 0.5 * (a + b) * h;
   return Math.round((flaeche + Number.EPSILON) * 100);
@@ -127,7 +133,7 @@ function aufzaehlen(teile: string[]): string {
   return `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}`;
 }
 
-/** Konkrete Rückmeldung, was noch zu tun ist, z. B. „Seite b und Höhe h eintragen“. Vollständig => null. */
+/** Konkrete Rückmeldung, was noch zu tun ist, z. B. „Seite c und Höhe h eintragen“. Vollständig => null. */
 export function offenText(f: Masse): string | null {
   const { leer, fehlerhaft } = offeneMasse(f);
   const teile: string[] = [];

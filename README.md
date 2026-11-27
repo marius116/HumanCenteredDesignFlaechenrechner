@@ -1,29 +1,38 @@
-# Welcome to your Lovable project
+# Flächenrechner Bodenbelag
 
-This project was built with [Lovable](https://lovable.dev).
+Web-App aus der Fallstudie „Bodenrenovation“ (Human Centered Design, DHBW): Räume in Trapeze aufteilen, Seiten a und c sowie die Höhe h eingeben – der Rechner summiert die Fläche, berücksichtigt Aussparungen und Verschnitt und zeigt, wie viele Pakete Bodenbelag benötigt werden (aufgerundet, mit Knappzone ±0,3 m²).
 
-## Build with Lovable
+## Einrichten
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Voraussetzungen: Git und Node.js (inkl. npm).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/marius116/HumanCenteredDesignFlaechenrechner.git
+cd HumanCenteredDesignFlaechenrechner
+npm install
 npm run dev
 ```
 
-## Built with
+Die App läuft dann unter http://localhost:8080.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Arbeiten auf mehreren Rechnern
+
+- Vor dem Arbeiten: `git pull`
+- Nach dem Arbeiten: `git add .`, `git commit -m "…"`, `git push`
+- `node_modules` wird auf jedem Rechner selbst installiert (`npm install`), nicht synchronisiert.
+- In Claude Code startet die Vorschau über `.claude/launch.json`: `dev-windows` bzw. `dev-mac`.
+
+## Befehle
+
+| Befehl          | Zweck              |
+| --------------- | ------------------ |
+| `npm run dev`   | Entwicklungsserver |
+| `npm test`      | Tests (Vitest)     |
+| `npm run lint`  | ESLint             |
+| `npm run build` | Produktions-Build  |
+
+Der Tag `vor-design` markiert den Stand vor der Liquid-Glass-Umgestaltung.
+
+## Technik
+
+TanStack Start, React, TypeScript, Tailwind CSS. Die Rechenregeln liegen in `src/lib/flaechen.ts`, die Skizzen-Geometrie in `src/lib/trapez-geometrie.ts` – beide mit Tests.

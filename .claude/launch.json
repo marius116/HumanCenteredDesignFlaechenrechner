@@ -2,11 +2,17 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "dev",
+      "name": "dev-windows",
       "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 8080
+    },
+    {
+      "name": "dev-mac",
+      "runtimeExecutable": "/bin/sh",
       "runtimeArgs": [
-        "run",
-        "dev"
+        "-c",
+        "export PATH=\"$HOME/.local/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"; exec npm run dev"
       ],
       "port": 8080
     }

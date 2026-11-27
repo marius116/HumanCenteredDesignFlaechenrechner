@@ -1,7 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Check, Copy, Minus, Plus, RotateCcw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
@@ -45,7 +55,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Räume in Trapeze aufteilen, Seiten a, b und Höhe h eingeben – der Rechner summiert die Fläche und zeigt, wie viele Pakete Bodenbelag du brauchst.",
+          "Räume in Trapeze aufteilen, Seiten a, c und Höhe h eingeben – der Rechner summiert die Fläche und zeigt, wie viele Pakete Bodenbelag du brauchst.",
       },
       { property: "og:title", content: "Flächenrechner Bodenbelag – Pakete einfach berechnen" },
       {
@@ -60,7 +70,7 @@ export const Route = createFileRoute("/")({
 });
 
 const SCHRITTE = [
-  "Teile deinen Raum in Trapeze auf und miss für jedes Trapez die Seiten a und b und die Höhe h (siehe Skizze).",
+  "Teile deinen Raum in Trapeze auf und miss für jedes Trapez die Seiten a und c und die Höhe h (siehe Skizze).",
   "Trage die Längen der Seiten und die Höhe in Metern in die Eingabefelder ein – z. B. 5,20 für 520 cm.",
   "Gib an, wie viel Fläche ein Paket des Bodenbelags abdeckt. Das steht auf der Verpackung.",
 ];
@@ -189,47 +199,66 @@ function Flaechenrechner() {
 
   const voll = flaechen.length >= MAX_FLAECHEN;
 
+  // Unterer Abstand ab Desktop = Abstand des Ergebnis-Panels zum Fensterrand (top-6 / 1.5rem).
+  // Sonst schiebt das Seitenende das klebende Panel über den oberen Rand hinaus.
   return (
-    <div className="min-h-screen pb-32 lg:pb-16">
-      <header className="border-b bg-background/85 backdrop-blur">
-        <div className={cn(RAHMEN, "flex items-center gap-3 py-3")}>
-          <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-primary">
-            <svg viewBox="0 0 24 24" className="size-6">
+    <div className="min-h-screen pb-32 lg:pb-6">
+      {/* Schwebende Glas-Kopfleiste */}
+      <header className={cn(RAHMEN, "pt-4")}>
+        <div className="glass flex h-14 items-center gap-3 rounded-full pl-2.5 pr-5">
+          <span
+            aria-hidden
+            className="grid size-9 place-items-center rounded-full bg-primary shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]"
+          >
+            <svg viewBox="0 0 24 24" className="size-5">
               <polygon points="3,19 21,19 17,6 7,6" fill="var(--signal)" />
             </svg>
           </span>
-          <p className="font-display text-lg font-extrabold">Flächenrechner</p>
+          <p className="text-base font-semibold tracking-tight">Flächenrechner</p>
         </div>
       </header>
 
       <main className={RAHMEN}>
-        <section className="grid gap-6 py-8 md:grid-cols-[minmax(0,1fr)_260px] md:items-center md:py-10">
-          <div>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">
-              Wie viele Pakete Boden <span className="text-signal">brauchst du?</span>
-            </h1>
-            <ol className="mt-5 grid gap-3 text-base lg:grid-cols-3 lg:gap-6">
-              {SCHRITTE.map((t, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-sand-strong text-xs font-extrabold">
-                    {i + 1}
-                  </span>
-                  <span className="leading-snug">{t}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          {/* Allgemeine Erklärung, welche Strecken a, b und h sind – unabhängig von den Eingaben. */}
-          <figure className="panel mx-auto w-full max-w-xs p-4 md:max-w-none">
-            <p className="eyebrow">So wird gemessen</p>
-            <TrapezSkizze variante="erklaerung" className="mt-1" />
-            <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">
-              <span className="font-bold text-foreground">a</span> und{" "}
-              <span className="font-bold text-foreground">b</span> sind die parallelen Seiten.{" "}
-              <span className="font-bold text-foreground">h</span> ist der senkrechte Abstand
-              dazwischen (⟂). Fläche = ½ × (a + b) × h. Rechteck? a und b gleich lang eingeben.
-            </figcaption>
-          </figure>
+        <section className="pb-10 pt-12 md:pb-14 md:pt-16">
+          <h1 className="mx-auto max-w-3xl text-center text-4xl font-semibold leading-[1.05] sm:text-6xl">
+            Wie viele Pakete Boden <span className="text-signal">brauchst du?</span>
+          </h1>
+          {/* Die drei Schritte als Glas-Karten. */}
+          <ol className="mt-10 grid gap-4 text-base md:grid-cols-3">
+            {SCHRITTE.map((t, i) => (
+              <li key={i} className="glass flex items-start gap-3 rounded-3xl p-5 md:flex-col">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]">
+                  {i + 1}
+                </span>
+                <span className="leading-relaxed text-foreground/80">{t}</span>
+              </li>
+            ))}
+          </ol>
+
+          {/* Darunter aufklappbar: allgemeine Erklärung, welche Strecken a, c und h sind. */}
+          <details className="glass group mt-4 rounded-3xl">
+            <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2.5">
+                <Ruler aria-hidden className="size-4 text-signal" />
+                So wird gemessen
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <figure className="grid gap-6 px-5 pb-6 sm:grid-cols-[340px_minmax(0,1fr)] sm:items-center lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-8">
+              <div className="glass-inset mx-auto w-full max-w-[380px] p-4 sm:max-w-none">
+                <TrapezSkizze variante="erklaerung" />
+              </div>
+              <figcaption className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-parallel">a</span> und{" "}
+                <span className="font-semibold text-parallel">c</span> sind die parallelen Seiten.{" "}
+                <span className="font-semibold text-signal">h</span> ist der senkrechte Abstand
+                dazwischen (⟂). Fläche = ½ × (a + c) × h.
+              </figcaption>
+            </figure>
+          </details>
         </section>
 
         {/*
@@ -238,7 +267,7 @@ function Flaechenrechner() {
         */}
         <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start xl:grid-cols-[minmax(0,1fr)_370px]">
           <div className="flex items-baseline justify-between lg:col-start-1 lg:row-start-1">
-            <h2 id="flaechen-titel" className="text-2xl font-extrabold">
+            <h2 id="flaechen-titel" className="text-2xl font-semibold">
               Teilflächen
             </h2>
             <span className="text-sm text-muted-foreground tabular-nums">
@@ -251,7 +280,7 @@ function Flaechenrechner() {
             className="space-y-4 lg:col-start-1 lg:row-start-2"
           >
             {flaechen.length === 0 && (
-              <p className="panel p-6 text-center text-muted-foreground">
+              <p className="panel rounded-[1.75rem] p-6 text-center text-muted-foreground">
                 Noch keine Fläche angelegt. Tippe auf „Fläche hinzufügen“.
               </p>
             )}
@@ -281,7 +310,7 @@ function Flaechenrechner() {
               <Button
                 variant="sand"
                 size="xl"
-                className="h-auto min-h-16 w-full text-lg"
+                className="h-auto min-h-16 w-full rounded-3xl text-base"
                 onClick={() => hinzufuegen(false)}
                 disabled={voll}
               >
@@ -290,12 +319,12 @@ function Flaechenrechner() {
               <Button
                 variant="outline"
                 size="xl"
-                className="h-auto min-h-16 w-full flex-col gap-0 whitespace-normal border-2 border-dashed border-signal/50 py-2 text-signal hover:bg-accent hover:text-signal"
+                className="h-auto min-h-16 w-full flex-col gap-0.5 whitespace-normal rounded-3xl border border-dashed border-signal/45 bg-white/40 py-2 text-signal hover:bg-white/75 hover:text-signal"
                 onClick={() => hinzufuegen(true)}
                 disabled={voll}
                 aria-describedby="aussparung-erklaerung"
               >
-                <span className="flex items-center gap-2 text-base font-bold">
+                <span className="flex items-center gap-2 text-base font-semibold">
                   <Minus /> Aussparung abziehen
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -305,12 +334,12 @@ function Flaechenrechner() {
             </div>
             <p
               id="aussparung-erklaerung"
-              className="rounded-xl bg-sand/70 px-4 py-3 text-sm leading-snug"
+              className="glass-inset rounded-2xl px-4 py-3 text-sm leading-relaxed text-foreground/80"
             >
-              <span className="font-bold">Aussparung</span> = eine Stelle innerhalb deiner Räume,
-              die keinen neuen Boden bekommt, z. B. ein Kaminsockel oder ein fest eingebauter
-              Schrank. Ihre Fläche wird von der Gesamtfläche abgezogen. Jede Karte lässt sich unten
-              zwischen „zählt zur Bodenfläche“ und „wird abgezogen“ umschalten.
+              <span className="font-semibold text-foreground">Aussparung</span> = eine Stelle
+              innerhalb deiner Räume, die keinen neuen Boden bekommt, z. B. ein Kaminsockel oder ein
+              fest eingebauter Schrank. Ihre Fläche wird von der Gesamtfläche abgezogen. Jede Karte
+              lässt sich unten zwischen „zählt zur Bodenfläche“ und „wird abgezogen“ umschalten.
             </p>
             {voll && (
               <p className="text-center text-sm text-muted-foreground">
@@ -325,7 +354,7 @@ function Flaechenrechner() {
                     <RotateCcw /> Alles zurücksetzen
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="rounded-2xl">
+                <AlertDialogContent className="glass rounded-3xl bg-white/75 shadow-[0_24px_60px_-20px_oklch(0.25_0.03_265/0.4)] sm:rounded-3xl">
                   <AlertDialogHeader>
                     <AlertDialogTitle>Alle Eingaben löschen?</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -346,7 +375,7 @@ function Flaechenrechner() {
 
           <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2">
             <ErgebnisPanel
-              className="[scrollbar-width:thin] lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+              className="lg:max-h-[calc(100dvh-3rem)]"
               flaechen={flaechen}
               ergebnis={ergebnis}
               paket={paket}
@@ -360,13 +389,13 @@ function Flaechenrechner() {
         </div>
       </main>
 
-      {/* Immer sichtbare Ergebnisleiste auf Handy und Tablet hochkant */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur lg:hidden">
-        <div className={cn(RAHMEN, "flex items-center gap-3 py-3")}>
+      {/* Immer sichtbare, schwebende Ergebnisleiste aus Glas auf Handy und Tablet hochkant */}
+      <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+        <div className="glass mx-auto flex max-w-3xl items-center gap-3 rounded-[1.75rem] py-2.5 pl-5 pr-2.5">
           <a href="#ergebnis" className="flex min-w-0 flex-1 items-center gap-4">
             <span>
               <span className="eyebrow block">Gesamt</span>
-              <span className="result-number text-2xl">
+              <span className="result-number whitespace-nowrap text-2xl">
                 {ergebnis.hatGesamt ? formatCents(ergebnis.summe.gesamtCents) : "0,00"} m²
               </span>
             </span>
@@ -397,7 +426,7 @@ function Flaechenrechner() {
             <Button
               variant="outline"
               size="touch"
-              className="border-2 border-dashed px-3 text-sm"
+              className="border-dashed px-3 text-sm"
               onClick={zumFehlenden}
               aria-label={`${KOPIER_SPERRE[ergebnis.fehlt ?? "masse"].lang} Zum fehlenden Feld springen.`}
             >
@@ -408,7 +437,7 @@ function Flaechenrechner() {
         </div>
       </div>
 
-      <Toaster position="bottom-center" offset={{ bottom: 96 }} mobileOffset={{ bottom: 96 }} />
+      <Toaster position="bottom-center" offset={{ bottom: 104 }} mobileOffset={{ bottom: 104 }} />
     </div>
   );
 }

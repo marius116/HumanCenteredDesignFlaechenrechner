@@ -19,9 +19,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Seite nicht gefunden</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Diese Seite gibt es nicht.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Diese Seite gibt es nicht.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -82,12 +80,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Flächenrechner Bodenbelag" },
-      { name: "description", content: "Bodenfläche berechnen und benötigte Pakete Bodenbelag ermitteln." },
+      {
+        name: "description",
+        content: "Bodenfläche berechnen und benötigte Pakete Bodenbelag ermitteln.",
+      },
       { property: "og:title", content: "Flächenrechner Bodenbelag" },
-      { property: "og:description", content: "Bodenfläche berechnen und benötigte Pakete Bodenbelag ermitteln." },
+      {
+        property: "og:description",
+        content: "Bodenfläche berechnen und benötigte Pakete Bodenbelag ermitteln.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#2b2622" },
+      { name: "theme-color", content: "#e6e7eb" },
     ],
     links: [
       {
@@ -99,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap",
       },
     ],
   }),
