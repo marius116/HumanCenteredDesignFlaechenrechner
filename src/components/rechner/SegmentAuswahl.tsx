@@ -42,9 +42,9 @@ function lageVon(el: HTMLElement): Lage {
  * Segmentierte Auswahl aus nativen Radio-Buttons: per Tippen, Klick oder Pfeiltasten bedienbar.
  *
  * Die Markierung ist ein flüssiger Glas-Schieber: zwei Tropfen, die ein SVG-Filter zu einer Form
- * verschmilzt (Weichzeichnen + Alpha-Schwelle, dann Glanz und Schatten). Beim Wechsel eilt der
- * vordere Tropfen voraus und der hintere folgt – dazwischen entsteht ein Hals wie bei Flüssigkeit,
- * am Ziel verschmelzen beide wieder zu einer Kapsel. Bei „Bewegung reduzieren“ springt er nur.
+ * verschmilzt (Weichzeichnen + Alpha-Schwelle, dann Glanz und Schatten). Beim Wechsel gleitet der
+ * vordere Tropfen ins Ziel und der hintere folgt knapp dahinter – die Kapsel dehnt sich dabei
+ * leicht und zieht sich am Ziel wieder zusammen. Bei „Bewegung reduzieren“ springt er nur.
  */
 export function SegmentAuswahl<T extends string | number>({
   name,
@@ -93,47 +93,34 @@ export function SegmentAuswahl<T extends string | number>({
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (ruhig || (altKopf.x === neu.x && altKopf.b === neu.b)) return;
 
-    const px = (n: number) => `${n}px`;
-    const nachRechts = neu.x > altKopf.x;
-    const d = neu.h; // Durchmesser der Kugel = Höhe einer Option
-
-    // Kopf: der vordere Teil fließt ins Ziel, schießt leicht darüber hinaus und federt zurück.
-    kopf.animate(
-      [
-        { left: px(altKopf.x), width: px(altKopf.b) },
-        { left: px(neu.x), width: px(neu.b) },
-      ],
-      { duration: 460, easing: "cubic-bezier(0.3, 1.25, 0.5, 1)" },
-    );
-    // Unterwegs wird er schmaler (dünner Hals), am Ziel quillt er kurz auf.
-    kopf.animate(
-      [
-        { transform: "scaleY(1)" },
-        { transform: "scaleY(0.84)", offset: 0.35 },
-        { transform: "scaleY(1.06)", offset: 0.75 },
-        { transform: "scaleY(1)" },
-      ],
-      { duration: 560, easing: "ease-in-out" },
-    );
-    // Rest: zieht sich zur Kugel zusammen, die dem Kopf folgt und direkt vor dem Ziel kurz
-    // hängen bleibt – zwischen Kugel und Kopf entsteht der Hals (bei Nachbar-Optionen genau am
-    // alten Platz, bei weiten Wegen reißt der Tropfen so nicht ab). Dann fließt sie ins Ziel.
-    const spalt = 2;
-    const kugelAlt = nachRechts ? neu.x - d - spalt : neu.x + neu.b + spalt;
-    const kugelNeu = nachRechts ? neu.x : neu.x + neu.b - d;
-    schwanz.animate(
-      [
-        {
-          left: px(altSchwanz.x),
-          width: px(altSchwanz.b),
-          easing: "cubic-bezier(0.3, 0, 0.2, 1)",
-        },
-        { left: px(kugelAlt), width: px(d), offset: 0.4, easing: "cubic-bezier(0.55, 0, 0.3, 1)" },
-        { left: px(kugelNeu), width: px(d), offset: 0.78, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
-        { left: px(neu.x), width: px(neu.b) },
-      ],
-      { duration: 680 },
-    );
+    const weg = (a: Lage) => [
+      { left: `${a.x}px`, width: `${a.b}px` },
+      { left: `${neu.x}px`, width: `${neu.b}px` },
+    ];
+    // Kopf: gleitet zügig ins Ziel und federt nur ganz leicht nach.
+    kopf.animate(weg(altKopf), {
+      duration: 380,
+      easing: "cubic-bezier(0.3, 1.08, 0.5, 1)",
+    });
+    // Schwanz: folgt knapp dahinter – die Kapsel dehnt sich beim Gleiten etwas und zieht sich
+    // am Ziel weich wieder zusammen.
+    schwanz.animate(weg(altSchwanz), {
+      duration: 430,
+      delay: 20,
+      easing: "cubic-bezier(0.25, 0.8, 0.3, 1)",
+      fill: "backwards",
+    });
+    // Unterwegs minimal schmaler, damit die Dehnung flüssig wirkt.
+    for (const el of [kopf, schwanz]) {
+      el.animate(
+        [
+          { transform: "scaleY(1)" },
+          { transform: "scaleY(0.94)", offset: 0.4 },
+          { transform: "scaleY(1)" },
+        ],
+        { duration: 440, easing: "ease-in-out" },
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei Wechsel der Option animieren
   }, [index]);
 
