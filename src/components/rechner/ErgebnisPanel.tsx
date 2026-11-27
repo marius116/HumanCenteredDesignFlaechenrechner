@@ -15,6 +15,7 @@ import {
 import { KOPIER_SPERRE, PAKET_FELD_ID } from "./ergebnis-texte";
 import { SegmentAuswahl } from "./SegmentAuswahl";
 import { ZahlFeld } from "./ZahlFeld";
+import { zahlBreiteEm } from "./zahl-breite";
 
 type Props = {
   flaechen: Teilflaeche[];
@@ -37,13 +38,13 @@ function anzahl(n: number, einzahl: string, mehrzahl: string) {
 /**
  * Schriftgröße der großen Zahlen im Ergebnis-Kopf: so groß, dass die Zahl samt Einheit in eine halbe
  * Kopfbreite passt (50cqi abzüglich `reserve` für Innenabstand und Einheit), höchstens 2,75rem.
- * Gemessene Breiten der Display-Schrift: Ziffer 0,61 em, Komma/Punkt 0,23 em. Zusätzlich nie größer
- * als eine fünfstellige Fläche wie „13,50 m²“ – so sind beide Zahlen bei üblichen Werten gleich groß.
+ * Zusätzlich nie größer als eine fünfstellige Fläche wie „13,50 m²“ (2,67 em) – so sind beide
+ * Zahlen bei üblichen Werten gleich groß.
  */
 function zahlStil(text: string, reserve: string): CSSProperties {
-  const em = [...text].reduce((summe, zeichen) => summe + (/\d/.test(zeichen) ? 0.61 : 0.23), 0);
+  const em = zahlBreiteEm(text).toFixed(2);
   return {
-    fontSize: `min(2.75rem, calc((50cqi - 2.75rem) / 2.67), calc((50cqi - ${reserve}) / ${em.toFixed(2)}))`,
+    fontSize: `min(2.75rem, calc((50cqi - 2.75rem) / 2.67), calc((50cqi - ${reserve}) / ${em}))`,
   };
 }
 

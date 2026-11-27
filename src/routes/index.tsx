@@ -30,6 +30,7 @@ import { FlaechenKarte } from "@/components/rechner/FlaechenKarte";
 import { ErgebnisPanel } from "@/components/rechner/ErgebnisPanel";
 import { KOPIER_SPERRE, PAKET_FELD_ID } from "@/components/rechner/ergebnis-texte";
 import { TrapezSkizze } from "@/components/rechner/TrapezSkizze";
+import { zahlBreiteEm } from "@/components/rechner/zahl-breite";
 import {
   neueFlaeche,
   neueId,
@@ -198,6 +199,16 @@ function Flaechenrechner() {
   };
 
   const voll = flaechen.length >= MAX_FLAECHEN;
+
+  // Mobile Ergebnisleiste: Die Gesamtfläche (höchstens 1,5rem) bekommt die Breite, die neben
+  // Einheit, Abständen, Trennstrich (zusammen ≈ 52 px) und Paket-Spalte übrig bleibt. Die
+  // Paket-Spalte ist mindestens so breit wie ihre Überschrift „PAKETE“ (≈ 50 px).
+  const leistenGesamt = ergebnis.hatGesamt ? formatCents(ergebnis.summe.gesamtCents) : "0,00";
+  const leistenPakete = ergebnis.pakete ? String(ergebnis.pakete.pakete) : "–";
+  const leistenReserve = 52 + Math.max(50, zahlBreiteEm(leistenPakete) * 24);
+  const leistenZahlStil = {
+    fontSize: `min(1.5rem, calc((100cqi - ${Math.ceil(leistenReserve)}px) / ${zahlBreiteEm(leistenGesamt).toFixed(2)}))`,
+  };
 
   // Unterer Abstand ab Desktop = Abstand des Ergebnis-Panels zum Fensterrand (top-6 / 1.5rem).
   // Sonst schiebt das Seitenende das klebende Panel über den oberen Rand hinaus.
@@ -390,27 +401,34 @@ function Flaechenrechner() {
       </main>
 
       {/* Immer sichtbare, schwebende Ergebnisleiste aus Glas auf Handy und Tablet hochkant */}
+      {/*
+        Auf schmalen Handys darf nichts unter den Button rutschen: Die Gesamtfläche wird bei Bedarf
+        kleiner, der Hinweis-Button zweizeilig; unter 360 px zeigen die Buttons nur ihr Symbol
+        (die Beschriftung bleibt als aria-label erhalten).
+      */}
       <div className="fixed inset-x-3 bottom-3 z-40 lg:hidden">
-        <div className="glass mx-auto flex max-w-3xl items-center gap-3 rounded-[1.75rem] py-2.5 pl-5 pr-2.5">
-          <a href="#ergebnis" className="flex min-w-0 flex-1 items-center gap-4">
-            <span>
+        <div className="glass mx-auto flex max-w-3xl items-center gap-3 rounded-[1.75rem] py-2.5 pl-4 pr-2.5 sm:pl-5">
+          <a href="#ergebnis" className="@container flex min-w-0 flex-1 items-center gap-3">
+            <span className="min-w-0">
               <span className="eyebrow block">Gesamt</span>
-              <span className="result-number whitespace-nowrap text-2xl">
-                {ergebnis.hatGesamt ? formatCents(ergebnis.summe.gesamtCents) : "0,00"} m²
+              <span className="flex items-baseline gap-1 whitespace-nowrap">
+                <span className="result-number" style={leistenZahlStil}>
+                  {leistenGesamt}
+                </span>
+                <span className="text-base font-semibold">m²</span>
               </span>
             </span>
-            <span className="h-8 w-px bg-border" aria-hidden />
-            <span>
+            <span className="h-8 w-px shrink-0 bg-border" aria-hidden />
+            <span className="shrink-0">
               <span className="eyebrow block">Pakete</span>
-              <span className="result-number text-2xl text-signal">
-                {ergebnis.pakete ? ergebnis.pakete.pakete : "–"}
-              </span>
+              <span className="result-number text-2xl text-signal">{leistenPakete}</span>
             </span>
           </a>
           {ergebnis.text ? (
             <Button
               variant="signal"
               size="touch"
+              className="shrink-0"
               onClick={() => ergebnis.text && kopiere(ergebnis.text)}
               aria-label="Ergebnis kopieren"
             >
@@ -418,7 +436,7 @@ function Flaechenrechner() {
               <span className="hidden sm:inline">
                 {kopierStatus === "kopiert" ? "Kopiert!" : "Ergebnis kopieren"}
               </span>
-              <span className="sm:hidden">
+              <span className="hidden min-[360px]:inline sm:hidden">
                 {kopierStatus === "kopiert" ? "Kopiert!" : "Kopieren"}
               </span>
             </Button>
@@ -426,12 +444,14 @@ function Flaechenrechner() {
             <Button
               variant="outline"
               size="touch"
-              className="border-dashed px-3 text-sm"
+              className="shrink-0 whitespace-normal border-dashed px-3 text-left text-sm leading-tight max-sm:max-w-[8.75rem]"
               onClick={zumFehlenden}
               aria-label={`${KOPIER_SPERRE[ergebnis.fehlt ?? "masse"].lang} Zum fehlenden Feld springen.`}
             >
-              {ergebnis.fehlt === "masse" ? <ArrowUp /> : <ArrowDown />}{" "}
-              {KOPIER_SPERRE[ergebnis.fehlt ?? "masse"].kurz}
+              {ergebnis.fehlt === "masse" ? <ArrowUp /> : <ArrowDown />}
+              <span className="hidden min-[360px]:inline">
+                {KOPIER_SPERRE[ergebnis.fehlt ?? "masse"].kurz}
+              </span>
             </Button>
           )}
         </div>
