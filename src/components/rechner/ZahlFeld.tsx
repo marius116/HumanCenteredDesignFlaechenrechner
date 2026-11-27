@@ -16,6 +16,10 @@ type Props = {
   hinweis?: string;
   /** Zusätzliche Klassen für das Eingabefeld, z. B. eine geringere Höhe im Ergebnis-Panel. */
   inputClassName?: string;
+  /** „zeile“: Bezeichnung links, schmales Feld rechts (Ergebnis-Panel); Meldung darunter. */
+  variante?: "standard" | "zeile";
+  /** Einheit rechts im Feld, z. B. „m²“ – nur bei variante „zeile“. */
+  einheit?: string;
   onFocus?: () => void;
   onBlur?: () => void;
   inputRef?: ((el: HTMLInputElement | null) => void) | undefined;
@@ -35,6 +39,8 @@ export function ZahlFeld({
   hinweisId,
   hinweis,
   inputClassName,
+  variante = "standard",
+  einheit,
   onFocus,
   onBlur,
   inputRef,
@@ -47,30 +53,65 @@ export function ZahlFeld({
   const beschreibung = [hinweisId, fehler || vorschlag !== null || hinweis ? meldungId : null]
     .filter(Boolean)
     .join(" ");
+  const zeile = variante === "zeile";
+
+  const eingabe = (
+    <input
+      id={id}
+      ref={inputRef}
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      enterKeyHint="next"
+      className={cn(
+        "field-input",
+        zeile && "h-12 pl-3 text-right",
+        einheit && "pr-11",
+        inputClassName,
+      )}
+      placeholder={placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      aria-invalid={fehler ? true : undefined}
+      data-warnung={vorschlag !== null ? true : undefined}
+      aria-describedby={beschreibung || undefined}
+    />
+  );
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
-      </label>
-      <input
-        id={id}
-        ref={inputRef}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        enterKeyHint="next"
-        className={cn("field-input", inputClassName)}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        aria-invalid={fehler ? true : undefined}
-        data-warnung={vorschlag !== null ? true : undefined}
-        aria-describedby={beschreibung || undefined}
-      />
-      <div id={meldungId} className="min-h-5 text-sm font-medium">
+    <div className={cn("flex min-w-0 flex-col", zeile ? "gap-1" : "gap-1.5")}>
+      {zeile ? (
+        <div className="flex items-center justify-between gap-4">
+          <label htmlFor={id} className="text-base font-semibold text-foreground">
+            {label}
+            {einheit && <span className="sr-only"> in {einheit}</span>}
+          </label>
+          <div className="relative w-36 shrink-0">
+            {eingabe}
+            {einheit && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-medium text-muted-foreground"
+              >
+                {einheit}
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          <label htmlFor={id} className="text-sm font-medium text-foreground">
+            {label}
+          </label>
+          {eingabe}
+        </>
+      )}
+      <div
+        id={meldungId}
+        className={cn("text-sm font-medium", zeile ? "text-right empty:hidden" : "min-h-5")}
+      >
         {fehler && (
           <p role="alert" className="text-destructive">
             {fehler}
