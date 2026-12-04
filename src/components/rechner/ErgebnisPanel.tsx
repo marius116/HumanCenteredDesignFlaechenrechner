@@ -1,4 +1,11 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { flushSync } from "react-dom";
 import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, Copy, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -107,6 +114,25 @@ function AufklappZeile({
   );
 }
 
+/**
+ * Breite der Scrollleiste eines Bereichs, sofern sie Platz einnimmt (z. B. unter Windows; Leisten,
+ * die nur überlagern, zählen 0). Ändert sich mit, wenn die Leiste erscheint oder verschwindet – die
+ * Inhaltsbreite des Bereichs ändert sich dann, das meldet der ResizeObserver.
+ */
+function useScrollleistenBreite(ref: RefObject<HTMLElement | null>) {
+  const [breite, setBreite] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const messen = () => setBreite(el.offsetWidth - el.clientWidth);
+    messen();
+    const beobachter = new ResizeObserver(messen);
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [ref]);
+  return breite;
+}
+
 /** Holt ein Element per Fokus in den sichtbaren Bereich (Paketinhalt-Feld, Rechenzeile). */
 function fokussiere(id: string) {
   document.getElementById(id)?.focus();
@@ -131,6 +157,8 @@ export function ErgebnisPanel({
   const { summe, hatGesamt, negativ, paketM2, pakete, text, fehlt, bedarfCents } = ergebnis;
   const [zusammensetzungOffen, setZusammensetzungOffen] = useState(false);
   const [rechnungOffen, setRechnungOffen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollleiste = useScrollleistenBreite(scrollRef);
   const unvollstaendig = flaechen.filter((f) => flaecheCents(f) === null);
   const ersteOffene = unvollstaendig[0];
   const paketFehlt = paketM2 === null;
@@ -146,8 +174,16 @@ export function ErgebnisPanel({
       aria-labelledby="ergebnis-titel"
       className={cn("panel flex flex-col overflow-hidden rounded-[1.75rem]", className)}
     >
-      {/* Innerer Scrollbereich: Glasrand und Lichtglanz bleiben stehen, falls das Fenster sehr niedrig ist. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]">
+      {/*
+        Innerer Scrollbereich: Glasrand und Lichtglanz bleiben stehen, falls das Fenster sehr niedrig ist.
+        Nimmt die Scrollleiste rechts Platz ein, bekommt die linke Seite denselben Abstand – so sitzt der
+        Inhalt immer mittig im Panel.
+      */}
+      <div
+        ref={scrollRef}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]"
+        style={scrollleiste > 0 ? { paddingLeft: scrollleiste } : undefined}
+      >
         {/*
           Ergebnis-Kopf: zwei Kacheln (Gesamtfläche | Benötigte Pakete), darunter zwei aufklappbare
           Zeilen mit der Zusammensetzung der Grundfläche und der Pakete.
@@ -340,15 +376,15 @@ export function ErgebnisPanel({
 
         {/*
           Eingaben, die auf die Paketanzahl wirken – jede als eigener, klar beschrifteter Block.
-          Paketinhalt ist hellblau hervorgehoben (Blau der Seiten a und c), damit er neben dem
-          orangen Ergebnis nicht untergeht; fehlt er noch, ist der Rand kräftiger.
+          Paketinhalt ist etwas kräftiger weiß und leicht abgehoben, damit er nicht untergeht;
+          fehlt er noch, zeigt ein oranger Rand, dass hier etwas einzutragen ist.
         */}
         <div
           className={cn(
-            "mx-2 mt-2 rounded-[1.25rem] border bg-[linear-gradient(140deg,oklch(0.975_0.022_250/0.92),oklch(0.935_0.045_258/0.88))] px-4 py-3.5 transition-[border-color,box-shadow]",
+            "mx-2 mt-2 rounded-[1.25rem] border bg-white/80 px-4 py-3.5 transition-[border-color,box-shadow]",
             paketFehlt
-              ? "border-parallel/45 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_0_0_3px_oklch(0.5_0.18_262/0.12)]"
-              : "border-parallel/20 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.5_0.18_262/0.35)]",
+              ? "border-signal/35 shadow-[inset_0_1px_0_oklch(1_0_0),0_0_0_3px_oklch(0.585_0.19_40/0.08)]"
+              : "border-black/[0.06] shadow-[inset_0_1px_0_oklch(1_0_0),0_6px_16px_-10px_oklch(0.25_0.02_265/0.2)]",
           )}
         >
           <ZahlFeld
@@ -363,10 +399,7 @@ export function ErgebnisPanel({
             onChange={onPaketChange}
           />
           {/* Erklärung unter „Paketinhalt“ – bleibt stehen, auch wenn eine Fehlermeldung erscheint. */}
-          <p
-            id={PAKET_ERKLAERUNG_ID}
-            className="mt-1.5 text-sm leading-snug text-[oklch(0.42_0.05_262)]"
-          >
+          <p id={PAKET_ERKLAERUNG_ID} className="mt-1.5 text-sm leading-snug text-muted-foreground">
             Bitte gib die Fläche an, welche ein Paket Bodenbelag abdeckt (siehe Verpackung).
           </p>
         </div>
