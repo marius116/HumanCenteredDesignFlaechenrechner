@@ -307,6 +307,80 @@ export function berechneErgebnis(flaechen: Teilflaeche[], paket: string, verschn
   };
 }
 
+/** Quotient für die Rechenzeile: 2 Nachkommastellen, mehr nur, wenn er sonst ganzzahlig aussähe (5,003 statt 5,00). */
+function formatQuotient(q: number): string {
+  const siehtGanzzahligAus = (s: number) => Number.isInteger(Math.round(q * 10 ** s) / 10 ** s);
+  let stellen = 2;
+  while (!Number.isInteger(q) && stellen < 6 && siehtGanzzahligAus(stellen)) stellen++;
+  return q.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: stellen });
+}
+
+/**
+ * Rechenzeilen direkt unter der Paketzahl, z. B.
+ * „13,50 m² + 5 % Verschnitt = 14,18 m²“ (nur mit Verschnitt) und
+ * „14,18 m² ÷ 3,00 m² pro Paket = 4,73 → aufgerundet auf 5 Pakete“.
+ * Ohne Paketergebnis => leere Liste.
+ */
+export function paketRechnung(e: Ergebnis): string[] {
+  if (!e.pakete || e.paketM2 === null) return [];
+  const zeilen: string[] = [];
+  if (e.verschnitt > 0) {
+    zeilen.push(
+      `${formatCents(e.summe.gesamtCents)} m² + ${e.verschnitt} % Verschnitt = ${formatCents(e.bedarfCents)} m²`,
+    );
+  }
+  const { pakete, exakt } = e.pakete;
+  const wort = pakete === 1 ? "Paket" : "Pakete";
+  const ziel = Number.isInteger(exakt) ? `${pakete} ${wort}` : `aufgerundet auf ${pakete} ${wort}`;
+  zeilen.push(
+    `${formatCents(e.bedarfCents)} m² ÷ ${formatLaenge(e.paketM2)} m² pro Paket = ${formatQuotient(exakt)} → ${ziel}`,
+  );
+  return zeilen;
+}
+
+/**
+ * Wie knapp der Bedarf an einer Paketgrenze liegt (Knappzone ±0,3 m²):
+ * „reserve“ – knapp unter oder genau auf der Grenze, im letzten Paket bleibt kaum etwas übrig;
+ * „ueber“ – knapp über der Grenze, deshalb wird ein Paket mehr gebraucht.
+ */
+export type Knappheit =
+  | { art: "reserve"; pakete: number; reserveCents: number }
+  | { art: "ueber"; pakete: number; ueberCents: number; reserveCents: number };
+
+export function knappheit(bedarfCents: number, paketM2: number | null): Knappheit | null {
+  if (paketM2 === null) return null;
+  const ergebnis = berechnePakete(bedarfCents / 100, paketM2);
+  if (!ergebnis?.knapp) return null;
+  const { pakete } = ergebnis;
+  const grenzeCents = (n: number) => Math.round(n * paketM2 * 100);
+  const reserveCents = grenzeCents(pakete) - bedarfCents;
+  // Nächstes Vielfaches = gebrauchte Pakete => Bedarf liegt darunter (oder genau darauf).
+  if (Math.round(bedarfCents / 100 / paketM2) === pakete) {
+    return { art: "reserve", pakete, reserveCents };
+  }
+  return { art: "ueber", pakete, ueberCents: bedarfCents - grenzeCents(pakete - 1), reserveCents };
+}
+
+/**
+ * Meldung in der Knappzone mit konkreten Zahlen und Empfehlung, z. B.
+ * „Deine Fläche reicht fast genau für 5 Pakete – es bleiben nur 0,15 m² Reserve. …“
+ */
+export function knappText(k: Knappheit, mitVerschnitt = false): string {
+  const flaeche = mitVerschnitt ? "Deine Fläche inkl. Verschnitt" : "Deine Fläche";
+  const paketWort = (n: number) => (n === 1 ? "Paket" : "Pakete");
+  if (k.art === "reserve") {
+    const lage =
+      k.reserveCents === 0
+        ? `${flaeche} füllt genau ${k.pakete} ${paketWort(k.pakete)} – es bleibt keine Reserve.`
+        : `${flaeche} reicht fast genau für ${k.pakete} ${paketWort(k.pakete)} – es bleiben nur ${formatCents(k.reserveCents)} m² Reserve.`;
+    return `${lage} Kleine Messfehler oder zusätzlicher Verschnitt können ein weiteres Paket nötig machen. Wir empfehlen ein Reservepaket.`;
+  }
+  const weniger = k.pakete - 1;
+  const ueberWeniger = weniger === 1 ? "1 Paket" : `${weniger} Paketen`;
+  const reichenWeniger = weniger === 1 ? "reicht 1 Paket" : `reichen ${weniger} Pakete`;
+  return `${flaeche} liegt nur ${formatCents(k.ueberCents)} m² über ${ueberWeniger} – deshalb brauchst du ${k.pakete} Pakete und hast ${formatCents(k.reserveCents)} m² Reserve. Miss am besten noch einmal nach: Sind die Maße etwas kleiner, ${reichenWeniger}.`;
+}
+
 export function standardName(nummer: number, abziehen = false): string {
   return `${abziehen ? "Aussparung" : "Fläche"} ${nummer}`;
 }

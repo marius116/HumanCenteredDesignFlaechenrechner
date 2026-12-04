@@ -18,7 +18,7 @@ type Props = {
   inputClassName?: string;
   /** „zeile“: Bezeichnung links, schmales Feld rechts (Ergebnis-Panel); Meldung darunter. */
   variante?: "standard" | "zeile";
-  /** Einheit rechts im Feld, z. B. „m²“ – nur bei variante „zeile“. */
+  /** Einheit rechts im Feld, z. B. „m“ oder „m²“ – bleibt nach der Eingabe stehen, außer man tippt selbst eine. */
   einheit?: string;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -54,6 +54,8 @@ export function ZahlFeld({
     .filter(Boolean)
     .join(" ");
   const zeile = variante === "zeile";
+  // Tippt jemand die Einheit selbst („5,20 m“), wird die feste Einheit im Feld ausgeblendet.
+  const einheitImFeld = einheit && !/[a-zäöüß²]\s*$/i.test(value) ? einheit : undefined;
 
   const eingabe = (
     <input
@@ -66,7 +68,7 @@ export function ZahlFeld({
       className={cn(
         "field-input",
         zeile && "h-12 pl-3 text-right",
-        einheit && "pr-11",
+        einheitImFeld && (zeile ? "pr-11" : "pr-9"),
         inputClassName,
       )}
       placeholder={placeholder}
@@ -80,32 +82,44 @@ export function ZahlFeld({
     />
   );
 
+  const einheitVorgelesen = einheit && <span className="sr-only"> in {einheit}</span>;
+  const feldMitEinheit =
+    einheit || zeile ? (
+      <div className={cn("relative", zeile && "w-36 shrink-0")}>
+        {eingabe}
+        {einheitImFeld && (
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-y-0 flex items-center font-medium text-muted-foreground",
+              zeile ? "right-4 text-sm" : "right-3.5 text-base",
+            )}
+          >
+            {einheitImFeld}
+          </span>
+        )}
+      </div>
+    ) : (
+      eingabe
+    );
+
   return (
     <div className={cn("flex min-w-0 flex-col", zeile ? "gap-1" : "gap-1.5")}>
       {zeile ? (
         <div className="flex items-center justify-between gap-4">
           <label htmlFor={id} className="text-base font-semibold text-foreground">
             {label}
-            {einheit && <span className="sr-only"> in {einheit}</span>}
+            {einheitVorgelesen}
           </label>
-          <div className="relative w-36 shrink-0">
-            {eingabe}
-            {einheit && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-medium text-muted-foreground"
-              >
-                {einheit}
-              </span>
-            )}
-          </div>
+          {feldMitEinheit}
         </div>
       ) : (
         <>
           <label htmlFor={id} className="text-sm font-medium text-foreground">
             {label}
+            {einheitVorgelesen}
           </label>
-          {eingabe}
+          {feldMitEinheit}
         </>
       )}
       <div

@@ -1,17 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  ChevronDown,
-  Copy,
-  Minus,
-  Plus,
-  RotateCcw,
-  Ruler,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, Minus, Plus, RotateCcw } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -72,10 +62,44 @@ export const Route = createFileRoute("/")({
 });
 
 const SCHRITTE = [
-  "Teile deinen Raum in Trapeze auf und miss für jedes Trapez die Seiten a und c und die Höhe h (siehe Skizze).",
-  "Trage die Längen der Seiten und die Höhe in Metern in die Eingabefelder ein – z. B. 5,20 für 520 cm.",
-  "Gib an, wie viel Fläche ein Paket des Bodenbelags abdeckt. Das steht auf der Verpackung.",
+  "Teile deinen Raum in Trapeze auf und miss für jedes Trapez die Seiten a und c und die Höhe h – so wie in der Skizze.",
+  "Trage die Längen der Seiten und die Höhe in Metern in die Eingabefelder ein – z. B. 5,20 m für 520 cm.",
+  "Gib an, wie viel Fläche ein Paket des Bodenbelags abdeckt, z. B. 3,00 m². Das steht auf der Verpackung.",
 ];
+
+function SchrittNummer({ nummer }: { nummer: number }) {
+  return (
+    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]">
+      {nummer}
+    </span>
+  );
+}
+
+/** Messanleitung im ersten Schritt: allgemeine Skizze und was a, c und h sind (h ≠ Raumhöhe). */
+function Messanleitung() {
+  return (
+    <figure className="grid gap-4 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:items-center">
+      <div className="glass-inset mx-auto w-full max-w-[300px] p-3 sm:max-w-none">
+        <TrapezSkizze variante="erklaerung" />
+      </div>
+      <figcaption>
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm leading-snug text-muted-foreground">
+          <dt className="font-semibold text-parallel">a, c</dt>
+          <dd>die beiden parallelen Seiten der Fläche</dd>
+          <dt className="font-semibold text-signal">h</dt>
+          <dd>
+            der Abstand zwischen a und c, im rechten Winkel quer über den Boden gemessen –{" "}
+            <strong className="font-semibold text-foreground">
+              nicht die Raumhöhe vom Boden bis zur Decke
+            </strong>
+          </dd>
+          <dt className="font-semibold text-foreground">Fläche</dt>
+          <dd>½ × (a + c) × h – rechnet der Rechner für dich</dd>
+        </dl>
+      </figcaption>
+    </figure>
+  );
+}
 
 /**
  * Seitenrahmen: Auf breiten Bildschirmen ist der Rand links und rechts 20 % schmaler als bei der
@@ -227,42 +251,27 @@ function Flaechenrechner() {
           <h1 className="mx-auto max-w-3xl text-center text-4xl font-semibold leading-[1.05] sm:text-6xl">
             Wie viele Pakete Boden <span className="text-signal">brauchst du?</span>
           </h1>
-          {/* Die drei Schritte als Glas-Karten. */}
-          <ol className="mt-10 grid gap-4 text-base md:grid-cols-3">
+          {/*
+            Die drei Schritte als Glas-Karten. Die Messanleitung (Skizze + was a, c und h sind) steht
+            direkt im ersten Schritt, damit sie nicht übersehen wird; Schritt 1 ist dafür breiter.
+          */}
+          <ol className="mt-10 grid gap-4 text-base md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
             {SCHRITTE.map((t, i) => (
-              <li key={i} className="glass flex items-start gap-3 rounded-3xl p-5 md:flex-col">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.2)]">
-                  {i + 1}
-                </span>
-                <span className="leading-relaxed text-foreground/80">{t}</span>
+              <li
+                key={i}
+                className={cn(
+                  "glass flex flex-col gap-3 rounded-3xl p-5",
+                  i === 0 && "md:col-span-2 xl:col-span-1",
+                )}
+              >
+                <div className="flex items-start gap-3 md:flex-col">
+                  <SchrittNummer nummer={i + 1} />
+                  <span className="leading-relaxed text-foreground/80">{t}</span>
+                </div>
+                {i === 0 && <Messanleitung />}
               </li>
             ))}
           </ol>
-
-          {/* Darunter aufklappbar: allgemeine Erklärung, welche Strecken a, c und h sind. */}
-          <details className="glass group mt-4 rounded-3xl">
-            <summary className="flex h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center gap-2.5">
-                <Ruler aria-hidden className="size-4 text-signal" />
-                So wird gemessen
-              </span>
-              <ChevronDown
-                aria-hidden
-                className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
-              />
-            </summary>
-            <figure className="grid gap-6 px-5 pb-6 sm:grid-cols-[340px_minmax(0,1fr)] sm:items-center lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-8">
-              <div className="glass-inset mx-auto w-full max-w-[380px] p-4 sm:max-w-none">
-                <TrapezSkizze variante="erklaerung" />
-              </div>
-              <figcaption className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-parallel">a</span> und{" "}
-                <span className="font-semibold text-parallel">c</span> sind die parallelen Seiten.{" "}
-                <span className="font-semibold text-signal">h</span> ist der senkrechte Abstand
-                dazwischen (⟂). Fläche = ½ × (a + c) × h.
-              </figcaption>
-            </figure>
-          </details>
         </section>
 
         {/*

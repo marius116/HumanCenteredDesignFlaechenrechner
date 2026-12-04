@@ -62,6 +62,7 @@ export function FlaechenKarte({
   const weg = rechenweg(flaeche);
   const anzeigeName = flaeche.name || `${flaeche.abziehen ? "Aussparung" : "Fläche"} ${nummer}`;
   const nameId = `name-${flaeche.id}`;
+  const hHinweisId = `h-hinweis-${flaeche.id}`;
 
   return (
     <article
@@ -148,16 +149,31 @@ export function FlaechenKarte({
         </DropdownMenu>
       </header>
 
-      {/* Skizze dieser Teilfläche mit ihren Maßen: auf dem Handy über den Feldern, sonst links daneben. */}
+      {/*
+        Skizze dieser Teilfläche mit ihren Maßen: auf dem Handy über den Feldern, sonst links daneben.
+        Darunter steht immer, was h ist – auch für alle, die die Anleitung oben nicht gelesen haben.
+      */}
       <div className="mt-5 grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center md:grid-cols-[240px_minmax(0,1fr)] md:gap-6">
-        <div className="glass-inset mx-auto w-full max-w-[260px] p-2 sm:max-w-none">
-          <TrapezSkizze variante="karte" abziehen={flaeche.abziehen} aktiv={aktiv} masse={masse} />
-        </div>
+        <figure className="mx-auto flex w-full max-w-[260px] flex-col gap-2 sm:max-w-none">
+          <div className="glass-inset p-2">
+            <TrapezSkizze
+              variante="karte"
+              abziehen={flaeche.abziehen}
+              aktiv={aktiv}
+              masse={masse}
+            />
+          </div>
+          <figcaption id={hHinweisId} className="px-1 text-xs leading-snug text-muted-foreground">
+            <span className="font-semibold text-signal">h</span> = Abstand zwischen a und c –{" "}
+            <span className="font-medium text-foreground">nicht die Raumhöhe</span>
+          </figcaption>
+        </figure>
         <div className="min-w-0">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <ZahlFeld
-              label="Seite a in m"
-              placeholder="z. B. 5,20"
+              label="Seite a"
+              einheit="m"
+              placeholder="5,20"
               value={flaeche.a}
               onChange={(a) => onChange({ a })}
               onFocus={() => setAktiv("a")}
@@ -165,16 +181,19 @@ export function FlaechenKarte({
               inputRef={ersteFeldRef}
             />
             <ZahlFeld
-              label="Seite c in m"
-              placeholder="z. B. 4,40"
+              label="Seite c"
+              einheit="m"
+              placeholder="4,40"
               value={flaeche.b}
               onChange={(b) => onChange({ b })}
               onFocus={() => setAktiv("b")}
               onBlur={() => setAktiv(null)}
             />
             <ZahlFeld
-              label="Höhe h in m"
-              placeholder="z. B. 3,80"
+              label="Höhe h"
+              einheit="m"
+              placeholder="3,80"
+              hinweisId={hHinweisId}
               value={flaeche.h}
               onChange={(h) => onChange({ h })}
               onFocus={() => setAktiv("h")}

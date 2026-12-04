@@ -9,10 +9,13 @@ import {
   flaecheCents,
   formatCents,
   istStandardName,
+  knappheit,
+  knappText,
   kopieName,
   laengenVorschlag,
   MAX_NAME_LAENGE,
   offenText,
+  paketRechnung,
   parseLaenge,
   parsePaket,
   rechenweg,
@@ -274,5 +277,62 @@ describe("Namen", () => {
     expect(kopieName("Schlafzimmer", [...vorhanden, "Schlafzimmer (Kopie 2)"])).toBe(
       "Schlafzimmer (Kopie 3)",
     );
+  });
+});
+
+describe("Rechenzeile unter der Paketzahl", () => {
+  it("ohne Verschnitt: 13,50 m² ÷ 3,00 m² pro Paket = 4,50 → aufgerundet auf 5 Pakete", () => {
+    expect(paketRechnung(berechneErgebnis([r("4,5", "3")], "3"))).toEqual([
+      "13,50 m² ÷ 3,00 m² pro Paket = 4,50 → aufgerundet auf 5 Pakete",
+    ]);
+  });
+  it("mit Verschnitt kommt der Zwischenschritt dazu", () => {
+    expect(paketRechnung(berechneErgebnis([r("4,5", "3")], "3", 5))).toEqual([
+      "13,50 m² + 5 % Verschnitt = 14,18 m²",
+      "14,18 m² ÷ 3,00 m² pro Paket = 4,73 → aufgerundet auf 5 Pakete",
+    ]);
+  });
+  it("geht es genau auf, wird nicht aufgerundet; 1 Paket im Singular", () => {
+    expect(paketRechnung(berechneErgebnis([r("6", "3")], "3"))).toEqual([
+      "18,00 m² ÷ 3,00 m² pro Paket = 6,00 → 6 Pakete",
+    ]);
+    expect(paketRechnung(berechneErgebnis([r("1", "1")], "3"))).toEqual([
+      "1,00 m² ÷ 3,00 m² pro Paket = 0,33 → aufgerundet auf 1 Paket",
+    ]);
+  });
+  it("knapp über einer Grenze mehr Stellen statt „5,00 → aufgerundet auf 6“", () => {
+    expect(paketRechnung(berechneErgebnis([r("15,01", "1")], "3"))).toEqual([
+      "15,01 m² ÷ 3,00 m² pro Paket = 5,003 → aufgerundet auf 6 Pakete",
+    ]);
+  });
+  it("ohne Paketinhalt keine Rechnung", () => {
+    expect(paketRechnung(berechneErgebnis([r("4,5", "3")], ""))).toEqual([]);
+  });
+});
+
+describe("Grenzmeldung mit konkreten Zahlen", () => {
+  it("genau auf der Grenze: 18,00 m² → 6 Pakete, keine Reserve", () => {
+    expect(knappheit(1800, 3)).toEqual({ art: "reserve", pakete: 6, reserveCents: 0 });
+  });
+  it("knapp darunter: 17,85 m² → 6 Pakete, 0,15 m² Reserve", () => {
+    const k = knappheit(1785, 3)!;
+    expect(k).toEqual({ art: "reserve", pakete: 6, reserveCents: 15 });
+    expect(knappText(k)).toBe(
+      "Deine Fläche reicht fast genau für 6 Pakete – es bleiben nur 0,15 m² Reserve. " +
+        "Kleine Messfehler oder zusätzlicher Verschnitt können ein weiteres Paket nötig machen. " +
+        "Wir empfehlen ein Reservepaket.",
+    );
+  });
+  it("knapp darüber: 18,20 m² → 7 Pakete, 0,20 m² über 6 Paketen, 2,80 m² Reserve", () => {
+    const k = knappheit(1820, 3)!;
+    expect(k).toEqual({ art: "ueber", pakete: 7, ueberCents: 20, reserveCents: 280 });
+    expect(knappText(k, true)).toBe(
+      "Deine Fläche inkl. Verschnitt liegt nur 0,20 m² über 6 Paketen – deshalb brauchst du 7 Pakete " +
+        "und hast 2,80 m² Reserve. Miss am besten noch einmal nach: Sind die Maße etwas kleiner, reichen 6 Pakete.",
+    );
+  });
+  it("außerhalb der Knappzone oder ohne Paketinhalt keine Meldung", () => {
+    expect(knappheit(2050, 3)).toBeNull();
+    expect(knappheit(1800, null)).toBeNull();
   });
 });
