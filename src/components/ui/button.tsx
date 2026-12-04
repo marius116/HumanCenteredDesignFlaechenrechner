@@ -19,7 +19,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         signal:
           "bg-signal text-signal-foreground font-semibold shadow-[inset_0_1px_0_oklch(1_0_0/0.3),0_10px_24px_-12px_var(--signal)] hover:bg-signal/90 active:translate-y-px",
-        /** Glasfläche, z. B. „Fläche hinzufügen“. */
+        /** Glasfläche, z. B. „Neue Fläche hinzufügen“. */
         sand: "glass font-semibold text-foreground hover:bg-white/80",
         quiet: "text-muted-foreground hover:bg-black/5 hover:text-foreground",
       },

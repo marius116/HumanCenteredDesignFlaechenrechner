@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type SegmentOption<T extends string | number> = {
   wert: T;
   label: ReactNode;
-  /** Klassen für die gewählte Option, z. B. Signalfarbe für „wird abgezogen“. */
+  /** Klassen für die gewählte Option, z. B. Signalfarbe für „Als Aussparung markieren“. */
   aktivKlasse?: string;
 };
 
@@ -230,7 +230,8 @@ export function SegmentAuswahl<T extends string | number>({
                 className={cn(
                   "flex cursor-pointer items-center justify-center rounded-full text-center font-semibold leading-tight text-muted-foreground transition-colors duration-300 hover:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-signal",
                   klein
-                    ? "min-h-8 gap-1 whitespace-nowrap px-3 text-xs"
+                    ? // Bricht nur um, wenn der Platz nicht reicht (z. B. schmale Handys).
+                      "min-h-8 gap-1 px-2.5 py-1 text-xs sm:px-3"
                     : "min-h-11 gap-1.5 px-2 py-1.5 text-sm",
                   gewaehlt && "text-foreground",
                   gewaehlt && !gemessen && GEWAEHLT_OHNE_SCHIEBER,

@@ -33,7 +33,7 @@ type Props = {
   flaeche: Teilflaeche;
   nummer: number;
   onChange: (patch: Partial<Teilflaeche>) => void;
-  /** Umschalten zwischen „zählt zur Bodenfläche“ und „wird abgezogen“. */
+  /** Umschalten zwischen „zählt zur Bodenfläche“ und „Als Aussparung markieren“. */
   onArtWechsel: (abziehen: boolean) => void;
   onRemove: () => void;
   onDuplizieren: () => void;
@@ -225,7 +225,7 @@ export function FlaechenKarte({
               wert: "abzug",
               label: (
                 <>
-                  <Minus className="size-3.5 shrink-0" aria-hidden /> wird abgezogen
+                  <Minus className="size-3.5 shrink-0" aria-hidden /> Als Aussparung markieren
                 </>
               ),
               aktivKlasse: "text-signal",

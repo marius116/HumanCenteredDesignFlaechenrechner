@@ -256,7 +256,7 @@ export function ErgebnisPanel({
             className="mx-2 mt-2 rounded-2xl bg-destructive/10 p-3 text-sm font-medium text-destructive"
           >
             Die Aussparungen sind zusammen größer als die Bodenfläche. Prüfe, ob eine Karte
-            versehentlich auf „wird abgezogen“ steht.
+            versehentlich auf „Als Aussparung markieren“ steht.
           </p>
         )}
         {knapp && (

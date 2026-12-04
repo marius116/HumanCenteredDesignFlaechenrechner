@@ -294,7 +294,7 @@ function Flaechenrechner() {
           >
             {flaechen.length === 0 && (
               <p className="panel rounded-[1.75rem] p-6 text-center text-muted-foreground">
-                Noch keine Fläche angelegt. Tippe auf „Fläche hinzufügen“.
+                Noch keine Fläche angelegt. Tippe auf „Neue Fläche hinzufügen“.
               </p>
             )}
 
@@ -327,7 +327,7 @@ function Flaechenrechner() {
                 onClick={() => hinzufuegen(false)}
                 disabled={voll}
               >
-                <Plus /> Fläche hinzufügen
+                <Plus /> Neue Fläche hinzufügen
               </Button>
               <Button
                 variant="outline"
@@ -349,10 +349,9 @@ function Flaechenrechner() {
               id="aussparung-erklaerung"
               className="glass-inset rounded-2xl px-4 py-3 text-sm leading-relaxed text-foreground/80"
             >
-              <span className="font-semibold text-foreground">Aussparung</span> = eine Stelle
-              innerhalb deiner Räume, die keinen neuen Boden bekommt, z. B. ein Kaminsockel oder ein
-              fest eingebauter Schrank. Ihre Fläche wird von der Gesamtfläche abgezogen. Jede Karte
-              lässt sich unten zwischen „zählt zur Bodenfläche“ und „wird abgezogen“ umschalten.
+              <span className="font-semibold text-foreground">Aussparung:</span> Eine Stelle im
+              Raum, die keinen neuen Boden bekommt, z. B. ein Kaminsockel oder Einbauschrank. Diese
+              Fläche wird von der Gesamtfläche abgezogen.
             </p>
             {voll && (
               <p className="text-center text-sm text-muted-foreground">
