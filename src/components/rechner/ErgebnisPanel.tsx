@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { AlertTriangle, ArrowDown, ArrowUp, Check, ChevronDown, Copy, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -35,24 +36,75 @@ type Props = {
 };
 
 const ZUSAMMENSETZUNG_ID = "zusammensetzung-gesamtflaeche";
+const RECHNUNG_BEREICH_ID = "paket-zusammensetzung";
 const RECHNUNG_ID = "paket-rechnung";
 const PAKET_ERKLAERUNG_ID = "paketinhalt-erklaerung";
+
+/** Ergebnis-Kachel auf hellem Pfirsich-Orange; die drei Zeilen teilt sie mit der Nachbarkachel. */
+const KACHEL =
+  "row-span-3 grid min-w-0 grid-rows-subgrid rounded-[1.25rem] border border-white/70 bg-[linear-gradient(140deg,oklch(0.96_0.04_62),oklch(0.89_0.09_50))] px-4 pb-4 pt-4 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.6_0.15_45/0.45)]";
 
 function anzahl(n: number, einzahl: string, mehrzahl: string) {
   return `${n} ${n === 1 ? einzahl : mehrzahl}`;
 }
 
 /**
- * Schriftgröße der großen Zahlen im Ergebnis-Kopf: so groß, dass die Zahl samt Einheit in eine halbe
- * Kopfbreite passt (50cqi abzüglich `reserve` für Innenabstand und Einheit), höchstens 2,75rem.
+ * Schriftgröße der großen Zahlen in den Ergebnis-Kacheln: so groß, dass die Zahl samt Einheit in die
+ * Kachel passt (Innenbreite 50cqi − 2,25rem, abzüglich `einheit` für die Einheit), höchstens 2,75rem.
  * Zusätzlich nie größer als eine fünfstellige Fläche wie „13,50 m²“ (2,67 em) – so sind beide
  * Zahlen bei üblichen Werten gleich groß.
  */
-function zahlStil(text: string, reserve: string): CSSProperties {
+function zahlStil(text: string, einheit: string): CSSProperties {
   const em = zahlBreiteEm(text).toFixed(2);
+  const innen = "(50cqi - 2.25rem)";
   return {
-    fontSize: `min(2.75rem, calc((50cqi - 2.75rem) / 2.67), calc((50cqi - ${reserve}) / ${em}))`,
+    fontSize: `min(2.75rem, calc((${innen} - 1.75rem) / 2.67), calc((${innen} - ${einheit}) / ${em}))`,
   };
+}
+
+/**
+ * Aufklappbare Zeile unter den Ergebnis-Kacheln: zugeklappt eine Pille, aufgeklappt eine Karte mit
+ * dem Inhalt unter der Überschrift.
+ */
+function AufklappZeile({
+  id,
+  titel,
+  offen,
+  onUmschalten,
+  children,
+}: {
+  id: string;
+  titel: string;
+  offen: boolean;
+  onUmschalten: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mt-2 rounded-[1.25rem] border border-white/70 bg-[oklch(0.975_0.022_62/0.85)] shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_6px_16px_-12px_oklch(0.6_0.15_45/0.45)]">
+      <button
+        type="button"
+        aria-expanded={offen}
+        aria-controls={id}
+        onClick={onUmschalten}
+        className="flex min-h-10 w-full items-center justify-center gap-1 rounded-[1.25rem] px-3 py-2 text-center text-sm font-semibold leading-tight tracking-tight text-balance text-[oklch(0.34_0.07_40)] transition-colors hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+      >
+        <span>
+          {titel} {offen ? "ausblenden" : "anzeigen"}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn("size-4 shrink-0 transition-transform", offen && "rotate-180")}
+        />
+      </button>
+      <div
+        id={id}
+        hidden={!offen}
+        className="mx-3 border-t border-[oklch(0.45_0.1_40/0.15)] pb-2 pt-1.5 text-sm"
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 /** Holt ein Element per Fokus in den sichtbaren Bereich (Paketinhalt-Feld, Rechenzeile). */
@@ -61,8 +113,9 @@ function fokussiere(id: string) {
 }
 
 /**
- * Ergebnis-Panel mit klarer Rangfolge: oben Gesamtfläche und Pakete gleich groß nebeneinander
- * (darunter die Rechnung), dann die Eingaben Paketinhalt und Verschnitt, ganz unten Kopieren.
+ * Ergebnis-Panel mit klarer Rangfolge: oben Gesamtfläche und Pakete als gleich große Kacheln
+ * nebeneinander (darunter aufklappbar, wie sie sich zusammensetzen), dann die Eingaben Paketinhalt
+ * und Verschnitt, ganz unten Kopieren.
  */
 export function ErgebnisPanel({
   flaechen,
@@ -77,6 +130,7 @@ export function ErgebnisPanel({
 }: Props) {
   const { summe, hatGesamt, negativ, paketM2, pakete, text, fehlt, bedarfCents } = ergebnis;
   const [zusammensetzungOffen, setZusammensetzungOffen] = useState(false);
+  const [rechnungOffen, setRechnungOffen] = useState(false);
   const unvollstaendig = flaechen.filter((f) => flaecheCents(f) === null);
   const ersteOffene = unvollstaendig[0];
   const paketFehlt = paketM2 === null;
@@ -94,14 +148,17 @@ export function ErgebnisPanel({
     >
       {/* Innerer Scrollbereich: Glasrand und Lichtglanz bleiben stehen, falls das Fenster sehr niedrig ist. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]">
-        {/* Ergebnis-Kopf: Gesamtfläche und Pakete nebeneinander auf hellem Pfirsich-Orange. */}
-        <div className="@container m-2 rounded-[1.25rem] border border-white/70 bg-[linear-gradient(140deg,oklch(0.96_0.04_62),oklch(0.89_0.09_50))] px-4 pb-4 pt-5 text-[oklch(0.38_0.06_40)] shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.6_0.15_45/0.45)]">
+        {/*
+          Ergebnis-Kopf: zwei Kacheln (Gesamtfläche | Benötigte Pakete), darunter zwei aufklappbare
+          Zeilen mit der Zusammensetzung der Grundfläche und der Pakete.
+        */}
+        <div className="@container m-2 text-[oklch(0.38_0.06_40)]">
           {/*
-            Zwei Spalten mit gemeinsamen Zeilen (Subgrid): Überschriften, Zahlen und Zusatzzeilen stehen
-            auf einer Höhe – auch wenn „Benötigte Pakete“ in einem schmalen Panel umbricht.
+            Zwei Kacheln mit gemeinsamen Zeilen (Subgrid): Überschriften, Zahlen und Zusatzzeilen stehen
+            auf einer Höhe – auch wenn „Benötigte Pakete“ in einer schmalen Kachel umbricht.
           */}
-          <div className="grid grid-cols-2 grid-rows-[auto_auto_auto] gap-y-2.5">
-            <div className="row-span-3 grid min-w-0 grid-rows-subgrid pr-4">
+          <div className="grid grid-cols-2 grid-rows-[auto_auto_auto] gap-x-2 gap-y-2.5">
+            <div className={KACHEL}>
               <h2
                 id="ergebnis-titel"
                 className="self-end text-sm font-medium text-[oklch(0.4_0.07_40)]"
@@ -114,7 +171,7 @@ export function ErgebnisPanel({
                     "result-number text-[oklch(0.24_0.04_40)]",
                     !hatGesamt && "opacity-40",
                   )}
-                  style={zahlStil(gesamtText, "2.75rem")}
+                  style={zahlStil(gesamtText, "1.75rem")}
                 >
                   {gesamtText}
                 </span>
@@ -130,7 +187,7 @@ export function ErgebnisPanel({
               </p>
             </div>
 
-            <div className="row-span-3 grid min-w-0 grid-rows-subgrid border-l border-[oklch(0.45_0.1_40/0.18)] pl-4">
+            <div className={KACHEL}>
               <p className="self-end text-sm font-medium text-[oklch(0.4_0.07_40)]">
                 Benötigte Pakete
               </p>
@@ -151,7 +208,7 @@ export function ErgebnisPanel({
                     pakete ? "text-[oklch(0.52_0.17_40)]" : "text-[oklch(0.24_0.04_40)] opacity-40",
                   )}
                 >
-                  <span className="result-number" style={zahlStil(paketText, "5.5rem")}>
+                  <span className="result-number" style={zahlStil(paketText, "4.5rem")}>
                     {paketText}
                   </span>
                   <span className="font-display text-xl font-semibold tracking-tight">
@@ -167,26 +224,15 @@ export function ErgebnisPanel({
             </div>
           </div>
 
-          {/* Unter der Gesamtfläche: Zusammensetzung (Teilflächen +, Aussparungen −, Summe), standardmäßig zu. */}
+          {/* Zusammensetzung der Grundfläche (Teilflächen +, Aussparungen −, Summe), standardmäßig zu. */}
           {hatGesamt && (
-            <button
-              type="button"
-              aria-expanded={zusammensetzungOffen}
-              aria-controls={ZUSAMMENSETZUNG_ID}
-              onClick={() => setZusammensetzungOffen((offen) => !offen)}
-              className="-mx-2 mt-1.5 inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-[oklch(0.34_0.07_40)] transition-colors hover:bg-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+            <AufklappZeile
+              id={ZUSAMMENSETZUNG_ID}
+              titel="Grundflächenzusammensetzung"
+              offen={zusammensetzungOffen}
+              onUmschalten={() => setZusammensetzungOffen((offen) => !offen)}
             >
-              Zusammensetzung {zusammensetzungOffen ? "ausblenden" : "anzeigen"}
-              <ChevronDown
-                aria-hidden
-                className={cn("size-4 transition-transform", zusammensetzungOffen && "rotate-180")}
-              />
-            </button>
-          )}
-
-          {hatGesamt && (
-            <div id={ZUSAMMENSETZUNG_ID} hidden={!zusammensetzungOffen} className="mt-1">
-              <div className="rounded-xl bg-white/55 px-3 text-sm text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.8)]">
+              <div className="text-foreground">
                 <ul className="max-h-44 divide-y divide-[oklch(0.45_0.1_40/0.12)] overflow-y-auto">
                   {flaechen.map((f, i) => {
                     const c = flaecheCents(f);
@@ -214,24 +260,29 @@ export function ErgebnisPanel({
                     );
                   })}
                 </ul>
-                <p className="flex items-baseline justify-between gap-3 border-t border-[oklch(0.45_0.1_40/0.25)] py-1.5 font-semibold">
+                <p className="flex items-baseline justify-between gap-3 border-t border-[oklch(0.45_0.1_40/0.25)] pt-1.5 font-semibold">
                   <span>= Gesamtfläche</span>
                   <span className="tabular-nums">{formatCents(summe.gesamtCents)} m²</span>
                 </p>
               </div>
-            </div>
+            </AufklappZeile>
           )}
 
-          {/* Rechnung direkt unter den Zahlen: (Verschnitt,) Teilen durch den Paketinhalt, Aufrunden. */}
+          {/* Zusammensetzung der Pakete: (Verschnitt,) Teilen durch den Paketinhalt, Aufrunden. */}
           {rechnung.length > 0 && (
-            <div
-              id={RECHNUNG_ID}
-              tabIndex={-1}
-              role="group"
-              aria-label="Rechnung"
-              className="-mx-2 mt-4 rounded-lg px-2 outline-none focus:ring-2 focus:ring-signal/60"
+            <AufklappZeile
+              id={RECHNUNG_BEREICH_ID}
+              titel="Paketzusammensetzung"
+              offen={rechnungOffen}
+              onUmschalten={() => setRechnungOffen((offen) => !offen)}
             >
-              <div className="space-y-1 border-t border-[oklch(0.45_0.1_40/0.18)] pt-3 text-sm leading-snug tabular-nums text-[oklch(0.32_0.05_40)]">
+              <div
+                id={RECHNUNG_ID}
+                tabIndex={-1}
+                role="group"
+                aria-label="Rechnung"
+                className="-mx-1.5 space-y-1 rounded-lg px-1.5 py-1 leading-snug tabular-nums text-[oklch(0.32_0.05_40)] outline-none focus:ring-2 focus:ring-signal/60"
+              >
                 {rechnung.map((zeile) => {
                   const [weg, schluss] = zeile.split(" → ");
                   return (
@@ -247,7 +298,7 @@ export function ErgebnisPanel({
                   );
                 })}
               </div>
-            </div>
+            </AufklappZeile>
           )}
         </div>
 
@@ -270,10 +321,13 @@ export function ErgebnisPanel({
               <p className="font-semibold">Knapp an der Paketgrenze</p>
               <p className="mt-1">
                 {knappText(knapp, verschnitt > 0)}{" "}
-                {/* Verweis auf den Rechenweg unter der Paketzahl. */}
+                {/* Verweis auf die Paketzusammensetzung oben: erst aufklappen, dann hinspringen. */}
                 <button
                   type="button"
-                  onClick={() => fokussiere(RECHNUNG_ID)}
+                  onClick={() => {
+                    flushSync(() => setRechnungOffen(true));
+                    fokussiere(RECHNUNG_ID);
+                  }}
                   className="inline-flex items-center gap-0.5 rounded-md font-semibold underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   <ArrowUp aria-hidden className="size-3.5" />
