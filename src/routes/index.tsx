@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Check, Copy, Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, Calculator, Check, Copy, Minus, Plus, RotateCcw } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -75,11 +75,50 @@ function SchrittNummer({ nummer }: { nummer: number }) {
   );
 }
 
-/** Messanleitung im ersten Schritt: allgemeine Skizze und was a, c und h sind (h ≠ Raumhöhe). */
+/** Erste Kachel: wofür der Rechner gut ist – damit klar ist, was man hier herausbekommt. */
+function Nutzen() {
+  return (
+    <section aria-labelledby="nutzen-titel" className="@container glass rounded-3xl p-5">
+      {/* Breit (Kachel über den Schritten): Text links, Stichpunkte rechts; schmal: untereinander. */}
+      <div className="grid gap-4 @min-[36rem]:grid-cols-2 @min-[36rem]:items-center @min-[36rem]:gap-8">
+        <div className="flex items-start gap-3 xl:flex-col">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-signal text-signal-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.3)]">
+            <Calculator aria-hidden className="size-4" />
+          </span>
+          <div>
+            <h2 id="nutzen-titel" className="font-semibold leading-snug">
+              Wofür ist dieser Rechner?
+            </h2>
+            <p className="mt-1 leading-relaxed text-foreground/80">
+              Hier berechnest du die Gesamtfläche deiner Räume – und daraus, wie viele Pakete
+              Bodenbelag du dafür brauchst.
+            </p>
+          </div>
+        </div>
+        <ul className="space-y-2 text-sm leading-snug text-muted-foreground">
+          {["Teilflächen addieren", "Aussparungen abziehen", "Pakete inkl. Verschnitt"].map(
+            (punkt) => (
+              <li key={punkt} className="flex gap-2">
+                <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-signal" />
+                {punkt}
+              </li>
+            ),
+          )}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Messanleitung im ersten Schritt: allgemeine Skizze und was a, c und h sind (h ≠ Raumhöhe).
+ * Richtet sich nach der Breite der Kachel (Container-Query), weil Schritt 1 je nach Layout
+ * die ganze Zeile oder nur einen Teil davon einnimmt.
+ */
 function Messanleitung() {
   return (
-    <figure className="grid gap-4 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:items-center">
-      <div className="glass-inset mx-auto w-full max-w-[300px] p-3 sm:max-w-none">
+    <figure className="grid gap-4 @min-[24rem]:grid-cols-[minmax(0,170px)_minmax(0,1fr)] @min-[24rem]:items-center @min-[36rem]:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+      <div className="glass-inset mx-auto w-full max-w-[300px] p-3 @min-[24rem]:max-w-none">
         <TrapezSkizze variante="erklaerung" />
       </div>
       <figcaption>
@@ -252,26 +291,30 @@ function Flaechenrechner() {
             Wie viele Pakete Boden <span className="text-signal">brauchst du?</span>
           </h1>
           {/*
-            Die drei Schritte als Glas-Karten. Die Messanleitung (Skizze + was a, c und h sind) steht
-            direkt im ersten Schritt, damit sie nicht übersehen wird; Schritt 1 ist dafür breiter.
+            Vier Glas-Kacheln: links wofür der Rechner gut ist, daneben die drei Schritte. Die
+            Messanleitung (Skizze + was a, c und h sind) steht direkt im ersten Schritt, damit sie nicht
+            übersehen wird; Schritt 1 ist dafür breiter. Unter xl steht die Nutzen-Kachel über den Schritten.
           */}
-          <ol className="mt-10 grid gap-4 text-base md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            {SCHRITTE.map((t, i) => (
-              <li
-                key={i}
-                className={cn(
-                  "glass flex flex-col gap-3 rounded-3xl p-5",
-                  i === 0 && "md:col-span-2 xl:col-span-1",
-                )}
-              >
-                <div className="flex items-start gap-3 md:flex-col">
-                  <SchrittNummer nummer={i + 1} />
-                  <span className="leading-relaxed text-foreground/80">{t}</span>
-                </div>
-                {i === 0 && <Messanleitung />}
-              </li>
-            ))}
-          </ol>
+          <div className="mt-10 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,4.3fr)]">
+            <Nutzen />
+            <ol className="grid gap-4 text-base md:grid-cols-2 xl:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+              {SCHRITTE.map((t, i) => (
+                <li
+                  key={i}
+                  className={cn(
+                    "glass flex flex-col gap-3 rounded-3xl p-5",
+                    i === 0 && "@container md:col-span-2 xl:col-span-1",
+                  )}
+                >
+                  <div className="flex items-start gap-3 md:flex-col">
+                    <SchrittNummer nummer={i + 1} />
+                    <span className="leading-relaxed text-foreground/80">{t}</span>
+                  </div>
+                  {i === 0 && <Messanleitung />}
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         {/*
