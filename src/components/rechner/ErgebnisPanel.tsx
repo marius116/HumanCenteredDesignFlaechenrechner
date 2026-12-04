@@ -338,13 +338,17 @@ export function ErgebnisPanel({
           </div>
         )}
 
-        {/* Eingaben, die auf die Paketanzahl wirken – jede als eigener, klar beschrifteter Block. */}
+        {/*
+          Eingaben, die auf die Paketanzahl wirken – jede als eigener, klar beschrifteter Block.
+          Paketinhalt ist hellblau hervorgehoben (Blau der Seiten a und c), damit er neben dem
+          orangen Ergebnis nicht untergeht; fehlt er noch, ist der Rand kräftiger.
+        */}
         <div
           className={cn(
-            "mx-2 mt-2 rounded-[1.25rem] border px-4 py-3.5 transition-colors",
+            "mx-2 mt-2 rounded-[1.25rem] border bg-[linear-gradient(140deg,oklch(0.975_0.022_250/0.92),oklch(0.935_0.045_258/0.88))] px-4 py-3.5 transition-[border-color,box-shadow]",
             paketFehlt
-              ? "border-signal/35 bg-[oklch(0.975_0.03_60/0.8)] shadow-[0_0_0_3px_oklch(0.585_0.19_40/0.08)]"
-              : "border-black/[0.06] bg-white/45",
+              ? "border-parallel/45 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_0_0_3px_oklch(0.5_0.18_262/0.12)]"
+              : "border-parallel/20 shadow-[inset_0_1px_0_oklch(1_0_0/0.85),0_8px_20px_-12px_oklch(0.5_0.18_262/0.35)]",
           )}
         >
           <ZahlFeld
@@ -359,7 +363,10 @@ export function ErgebnisPanel({
             onChange={onPaketChange}
           />
           {/* Erklärung unter „Paketinhalt“ – bleibt stehen, auch wenn eine Fehlermeldung erscheint. */}
-          <p id={PAKET_ERKLAERUNG_ID} className="mt-1.5 text-sm leading-snug text-muted-foreground">
+          <p
+            id={PAKET_ERKLAERUNG_ID}
+            className="mt-1.5 text-sm leading-snug text-[oklch(0.42_0.05_262)]"
+          >
             Bitte gib die Fläche an, welche ein Paket Bodenbelag abdeckt (siehe Verpackung).
           </p>
         </div>

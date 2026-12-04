@@ -73,7 +73,7 @@ export const Route = createFileRoute("/")({
 
 const SCHRITTE = [
   "Teile deinen Raum in Trapeze auf und miss für jedes Trapez die Seiten a und c und die Höhe h – so wie in der Skizze.",
-  "Trage die Längen der Seiten und die Höhe in Metern in die Eingabefelder ein – z. B. 5,20 m für 520 cm.",
+  "Trage die Längen der Seiten und die Höhe in Metern in die Eingabefelder ein.",
   "Gib an, wie viel Fläche ein Paket des Bodenbelags abdeckt, z. B. 3,00 m². Das steht auf der Verpackung.",
 ];
 
