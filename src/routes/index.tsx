@@ -1,7 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Calculator, Check, Copy, Minus, Plus, RotateCcw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Calculator,
+  Check,
+  ChevronDown,
+  Copy,
+  Minus,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -75,26 +85,31 @@ function SchrittNummer({ nummer }: { nummer: number }) {
   );
 }
 
-/** Erste Kachel: wofür der Rechner gut ist – damit klar ist, was man hier herausbekommt. */
+/**
+ * Über den Schritten, aufklappbar: wofür der Rechner gut ist – damit klar ist, was man hier
+ * herausbekommt. Standardmäßig zu, damit die Schritte im Vordergrund stehen.
+ */
 function Nutzen() {
   return (
-    <section aria-labelledby="nutzen-titel" className="@container glass rounded-3xl p-5">
-      {/* Breit (Kachel über den Schritten): Text links, Stichpunkte rechts; schmal: untereinander. */}
-      <div className="grid gap-4 @min-[36rem]:grid-cols-2 @min-[36rem]:items-center @min-[36rem]:gap-8">
-        <div className="flex items-start gap-3 xl:flex-col">
+    <details className="@container glass group rounded-3xl">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 py-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-signal text-signal-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.3)]">
             <Calculator aria-hidden className="size-4" />
           </span>
-          <div>
-            <h2 id="nutzen-titel" className="font-semibold leading-snug">
-              Wofür ist dieser Rechner?
-            </h2>
-            <p className="mt-1 leading-relaxed text-foreground/80">
-              Hier berechnest du die Gesamtfläche deiner Räume – und daraus, wie viele Pakete
-              Bodenbelag du dafür brauchst.
-            </p>
-          </div>
-        </div>
+          Wofür ist dieser Rechner?
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+        />
+      </summary>
+      {/* Breit: Text links, Stichpunkte rechts (bündig mit dem Titel); schmal: untereinander. */}
+      <div className="grid gap-4 px-5 pb-5 @min-[36rem]:grid-cols-2 @min-[36rem]:items-center @min-[36rem]:gap-8 @min-[36rem]:pl-16">
+        <p className="leading-relaxed text-foreground/80">
+          Hier berechnest du die Gesamtfläche deiner Räume – und daraus, wie viele Pakete Bodenbelag
+          du dafür brauchst.
+        </p>
         <ul className="space-y-2 text-sm leading-snug text-muted-foreground">
           {["Teilflächen addieren", "Aussparungen abziehen", "Pakete inkl. Verschnitt"].map(
             (punkt) => (
@@ -106,7 +121,7 @@ function Nutzen() {
           )}
         </ul>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -117,7 +132,7 @@ function Nutzen() {
  */
 function Messanleitung() {
   return (
-    <figure className="grid gap-4 @min-[24rem]:grid-cols-[minmax(0,170px)_minmax(0,1fr)] @min-[24rem]:items-center @min-[36rem]:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+    <figure className="grid gap-4 @min-[24rem]:grid-cols-[minmax(0,170px)_minmax(0,1fr)] @min-[24rem]:items-center @min-[30rem]:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
       <div className="glass-inset mx-auto w-full max-w-[300px] p-3 @min-[24rem]:max-w-none">
         <TrapezSkizze variante="erklaerung" />
       </div>
@@ -291,13 +306,13 @@ function Flaechenrechner() {
             Wie viele Pakete Boden <span className="text-signal">brauchst du?</span>
           </h1>
           {/*
-            Vier Glas-Kacheln: links wofür der Rechner gut ist, daneben die drei Schritte. Die
-            Messanleitung (Skizze + was a, c und h sind) steht direkt im ersten Schritt, damit sie nicht
-            übersehen wird; Schritt 1 ist dafür breiter. Unter xl steht die Nutzen-Kachel über den Schritten.
+            Oben aufklappbar, wofür der Rechner gut ist; darunter die drei Schritte als Glas-Karten.
+            Die Messanleitung (Skizze + was a, c und h sind) steht direkt im ersten Schritt, damit sie
+            nicht übersehen wird; Schritt 1 ist dafür breiter.
           */}
-          <div className="mt-10 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,4.3fr)]">
+          <div className="mt-10 grid gap-4">
             <Nutzen />
-            <ol className="grid gap-4 text-base md:grid-cols-2 xl:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <ol className="grid gap-4 text-base md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
               {SCHRITTE.map((t, i) => (
                 <li
                   key={i}

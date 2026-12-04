@@ -36,6 +36,7 @@ type Props = {
 
 const ZUSAMMENSETZUNG_ID = "zusammensetzung-gesamtflaeche";
 const RECHNUNG_ID = "paket-rechnung";
+const PAKET_ERKLAERUNG_ID = "paketinhalt-erklaerung";
 
 function anzahl(n: number, einzahl: string, mehrzahl: string) {
   return `${n} ${n === 1 ? einzahl : mehrzahl}`;
@@ -299,10 +300,14 @@ export function ErgebnisPanel({
             label="Paketinhalt"
             einheit="m²"
             placeholder="z. B. 3,00"
-            hinweis="Steht auf der Verpackung."
+            hinweisId={PAKET_ERKLAERUNG_ID}
             value={paket}
             onChange={onPaketChange}
           />
+          {/* Erklärung unter „Paketinhalt“ – bleibt stehen, auch wenn eine Fehlermeldung erscheint. */}
+          <p id={PAKET_ERKLAERUNG_ID} className="mt-1.5 text-sm leading-snug text-muted-foreground">
+            Bitte gib die Fläche an, welche ein Paket Bodenbelag abdeckt (siehe Verpackung).
+          </p>
         </div>
 
         <div className="mx-2 mt-2 rounded-[1.25rem] border border-black/[0.06] bg-white/45 px-4 py-3.5">
